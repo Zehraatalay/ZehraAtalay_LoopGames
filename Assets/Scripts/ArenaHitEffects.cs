@@ -19,11 +19,13 @@ public sealed class ArenaHitEffects : MonoBehaviour
     private void OnEnable()
     {
         battle.BodyHitResolved += OnBodyHitResolved;
+        battle.FighterDied += OnFighterDied;
     }
 
     private void OnDisable()
     {
         battle.BodyHitResolved -= OnBodyHitResolved;
+        battle.FighterDied -= OnFighterDied;
     }
 
     private void OnBodyHitResolved(Fighter target, Vector2 hitPoint)
@@ -44,6 +46,34 @@ public sealed class ArenaHitEffects : MonoBehaviour
             point.x, point.y, effect.transform.position.z);
 
         effect.Emit(count);
+    }
+
+    private void OnFighterDied(Fighter fighter, Vector2 center, float radius)
+    {
+        if (fighter.Health.TryGetComponent(out AppleDeathVisual visual))
+            visual.Play(battle, fighter.LastHitDirection);
+
+        if (deathJuice == null)
+            return;
+
+        for (int i = 0; i < 9; i++)
+        {
+            float angle = (i + Random.Range(0f, 0.7f)) * (2f * Mathf.PI / 9f);
+            Vector2 radial = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+            var drop = new ParticleSystem.EmitParams
+            {
+                position = center + radial * (radius * 0.18f),
+                velocity = radial * (radius * Random.Range(4f, 9f)),
+                startSize = radius * Random.Range(0.13f, 0.30f),
+                startColor = Color.Lerp(
+                    new Color(0.23f, 0.76f, 0.08f),
+                    new Color(0.55f, 1f, 0.26f),
+                    Random.value)
+            };
+
+            deathJuice.Emit(drop, 1);
+        }
     }
 
 

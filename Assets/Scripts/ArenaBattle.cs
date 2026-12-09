@@ -16,8 +16,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField, Min(0.1f)] private float botSpeed = 2.6f;
     [SerializeField, Min(0f)] private float bounceSpeed = 4.2f;
     [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
-    [SerializeField] private ParticleSystem deathPuff;
-    [SerializeField] private ParticleSystem deathJuice;
+
 
 // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
 private readonly bool[,] bodyContacts = new bool[4, 4];
@@ -101,6 +100,7 @@ private bool resumePlayerMovement;
     public event Action<SwordClash> SwordClashed;
     public event Action AppleHit;
     internal event Action<Fighter, Vector2> BodyHitResolved;
+    internal event Action<Fighter, Vector2, float> FighterDied;
 
 
     private Fighter[] fighters;
@@ -462,7 +462,7 @@ private bool resumePlayerMovement;
             if (fighter.Health.CurrentHealth == 0 && fighter.Health.gameObject.activeSelf)
             {
                 fighter.Body.linearVelocity = Vector2.zero;
-                PlayDeath(fighter);
+                HandleDeath(fighter);
                 fighter.Health.gameObject.SetActive(false);
             }
 
@@ -500,8 +500,7 @@ private bool resumePlayerMovement;
         return true;
     }
 
-    
-    private void PlayDeath(Fighter fighter)
+    private void HandleDeath(Fighter fighter)
     {
         Bounds bounds = fighter.Collider.bounds;
         Vector2 center = bounds.center;
@@ -514,29 +513,8 @@ private bool resumePlayerMovement;
             if (winner != null && winner.Alive)
                 pickupSupply.DropDeathSwords(center, radius, winner.Weapons);
         }
-        if (fighter.Health.TryGetComponent(out AppleDeathVisual visual))
-            visual.Play(this, fighter.LastHitDirection);
 
-        if (deathJuice == null)
-            return;
-
-        for (int i = 0; i < 9; i++)
-        {
-            float angle = (i + UnityEngine.Random.Range(0f, 0.7f)) * (2f * Mathf.PI / 9f);
-            Vector2 radial = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-
-            var drop = new ParticleSystem.EmitParams
-            {
-                position = center + radial * (radius * 0.18f),
-                velocity = radial * (radius * UnityEngine.Random.Range(4f, 9f)),
-                startSize = radius * UnityEngine.Random.Range(0.13f, 0.30f),
-                startColor = Color.Lerp(
-                    new Color(0.23f, 0.76f, 0.08f),
-                    new Color(0.55f, 1f, 0.26f),
-                    UnityEngine.Random.value)
-            };
-
-            deathJuice.Emit(drop, 1);
-        }
+        FighterDied?.Invoke(fighter, center, radius);
     }
+        
 }
