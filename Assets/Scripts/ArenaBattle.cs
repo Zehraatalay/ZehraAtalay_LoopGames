@@ -488,11 +488,13 @@ private bool resumePlayerMovement;
         {
             SpriteRenderer firstSword = first.Weapons.GetWeapon(a);
             Blade bladeA = ReadBlade(firstSword);
+            Debug.DrawLine(bladeA.Start, bladeA.End, Color.cyan, Time.fixedDeltaTime);
 
             for (int b = 0; b < second.Weapons.WeaponCount; b++)
             {
                 SpriteRenderer secondSword = second.Weapons.GetWeapon(b);
                 Blade bladeB = ReadBlade(secondSword);
+                Debug.DrawLine(bladeB.Start, bladeB.End, Color.yellow, Time.fixedDeltaTime);
 
                 if (!TryGetClashPoint(bladeA, bladeB, 2f * HitThickness, out Vector2 point))
                     continue;
@@ -523,7 +525,7 @@ private bool resumePlayerMovement;
     {
         foreach (Fighter target in fighters)
         {
-            if (!target.Alive || target.Weapons.WeaponCount > 0)
+            if (!target.Alive)
             {
                 target.PreviousContacts.Clear();
                 continue;
@@ -550,8 +552,9 @@ private bool resumePlayerMovement;
                 {
                     SpriteRenderer sword = attacker.Weapons.GetWeapon(i);
                     Blade blade = ReadBlade(sword);
+                    Vector2 closestPoint = ClosestPointOnBlade(center, blade);
 
-                    if (DistanceToBladeSquared(center, blade) > reach * reach)
+                    if ((center - closestPoint).sqrMagnitude > reach * reach)
                         continue;
 
                     target.Contacts.Add(sword);
@@ -559,7 +562,7 @@ private bool resumePlayerMovement;
                     {
                         newContact = true;
                         target.LastHitDirection = center - attacker.Body.position;
-                        target.LastHitPoint = ClosestPointOnBlade(center, blade);
+                        target.LastHitPoint = closestPoint;
                         target.LastAttacker = attacker;
                     }
                 }
@@ -572,6 +575,16 @@ private bool resumePlayerMovement;
             if (newContact && Time.fixedTime >= target.NextHitTime)
             {
                 target.NextHitTime = Time.fixedTime + HitCooldown;
+                int weaponCount = target.Weapons.WeaponCount;
+                if (weaponCount > 0)
+                {
+                    target.Weapons.RemoveWeapon(weaponCount - 1);
+                    AppleHit?.Invoke();
+                    PlaySurvivingHit(target);
+                    EmitAt(hitWhite, hitPoint, 5);
+                    EmitAt(hitGreen, hitPoint, 7);
+                    continue;
+                }
                 int healthBeforeHit = target.Health.CurrentHealth;
                 target.Health.TakeDamage(1);
 
@@ -622,11 +635,6 @@ private bool resumePlayerMovement;
             : 0f;
 
         return blade.Start + edge * along;
-    }
-
-    private static float DistanceToBladeSquared(Vector2 point, Blade blade)
-    {
-        return (point - ClosestPointOnBlade(point, blade)).sqrMagnitude;
     }
 
     private static bool TryGetClashPoint(Blade a, Blade b, float thickness, out Vector2 point)
