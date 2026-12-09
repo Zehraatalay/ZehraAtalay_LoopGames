@@ -103,11 +103,6 @@ private bool resumePlayerMovement;
     public event Action<SwordClash> SwordClashed;
     public event Action AppleHit;
 
-    private struct Blade
-    {
-        public Vector2 Start;
-        public Vector2 End;
-    }
 
     private Fighter[] fighters;
     private bool placed;
@@ -487,16 +482,15 @@ private bool resumePlayerMovement;
         for (int a = 0; a < first.Weapons.WeaponCount; a++)
         {
             SpriteRenderer firstSword = first.Weapons.GetWeapon(a);
-            Blade bladeA = ReadBlade(firstSword);
-            Debug.DrawLine(bladeA.Start, bladeA.End, Color.cyan, Time.fixedDeltaTime);
+            BladeGeometry bladeA = BladeGeometry.FromSprite(firstSword);
+        
 
             for (int b = 0; b < second.Weapons.WeaponCount; b++)
             {
                 SpriteRenderer secondSword = second.Weapons.GetWeapon(b);
-                Blade bladeB = ReadBlade(secondSword);
-                Debug.DrawLine(bladeB.Start, bladeB.End, Color.yellow, Time.fixedDeltaTime);
+                BladeGeometry bladeB = BladeGeometry.FromSprite(secondSword);
 
-                if (!TryGetClashPoint(bladeA, bladeB, 2f * HitThickness, out Vector2 point))
+                if (!bladeA.TryGetClashPoint(bladeB, 2f * HitThickness, out Vector2 point))
                     continue;
 
                 Vector2 separate = first.Body.position - second.Body.position;
@@ -551,8 +545,8 @@ private bool resumePlayerMovement;
                 for (int i = 0; i < attacker.Weapons.WeaponCount; i++)
                 {
                     SpriteRenderer sword = attacker.Weapons.GetWeapon(i);
-                    Blade blade = ReadBlade(sword);
-                    Vector2 closestPoint = ClosestPointOnBlade(center, blade);
+                    BladeGeometry blade = BladeGeometry.FromSprite(sword);
+                    Vector2 closestPoint = blade.ClosestPoint(center);
 
                     if ((center - closestPoint).sqrMagnitude > reach * reach)
                         continue;
@@ -603,89 +597,6 @@ private bool resumePlayerMovement;
     {
         float distance = first.Weapons.Reach + second.Weapons.Reach + margin;
         return (first.Body.position - second.Body.position).sqrMagnitude <= distance * distance;
-    }
-
-    private static Blade ReadBlade(SpriteRenderer sword)
-    {
-        Bounds sprite = sword.sprite.bounds;
-        Vector3 min = sprite.min;
-        Vector3 max = sprite.max;
-        Transform blade = sword.transform;
-
-        return new Blade
-        {
-            Start = blade.TransformPoint(
-                Mathf.Lerp(min.x, max.x, 0.08f),
-                Mathf.Lerp(min.y, max.y, 0.22f),
-                0f),
-            End = blade.TransformPoint(
-                Mathf.Lerp(min.x, max.x, 0.94f),
-                Mathf.Lerp(min.y, max.y, 0.64f),
-                0f)
-        };
-    }
-
-    private static Vector2 ClosestPointOnBlade(Vector2 point, Blade blade)
-    {
-        Vector2 edge = blade.End - blade.Start;
-        float length = edge.sqrMagnitude;
-
-        float along = length > 0f
-            ? Mathf.Clamp01(Vector2.Dot(point - blade.Start, edge) / length)
-            : 0f;
-
-        return blade.Start + edge * along;
-    }
-
-    private static bool TryGetClashPoint(Blade a, Blade b, float thickness, out Vector2 point)
-    {
-        Vector2 u = a.End - a.Start;
-        Vector2 v = b.End - b.Start;
-        float determinant = Cross(u, v);
-
-        if (Mathf.Abs(determinant) > 0.00001f)
-        {
-            Vector2 delta = b.Start - a.Start;
-            float s = Cross(delta, v) / determinant;
-            float t = Cross(delta, u) / determinant;
-
-            if (s >= 0f && s <= 1f && t >= 0f && t <= 1f)
-            {
-                point = a.Start + u * s;
-                return true;
-            }
-        }
-
-        float bestDistance = float.PositiveInfinity;
-        point = default;
-
-        ConsiderContact(a.Start, b, ref bestDistance, ref point);
-        ConsiderContact(a.End, b, ref bestDistance, ref point);
-        ConsiderContact(b.Start, a, ref bestDistance, ref point);
-        ConsiderContact(b.End, a, ref bestDistance, ref point);
-
-        return bestDistance <= thickness * thickness;
-    }
-
-    private static void ConsiderContact(
-        Vector2 endpoint,
-        Blade other,
-        ref float bestDistance,
-        ref Vector2 point)
-    {
-        Vector2 nearest = ClosestPointOnBlade(endpoint, other);
-        float distance = (endpoint - nearest).sqrMagnitude;
-
-        if (distance >= bestDistance)
-            return;
-
-        bestDistance = distance;
-        point = (endpoint + nearest) * 0.5f;
-    }
-
-    private static float Cross(Vector2 a, Vector2 b)
-    {
-        return a.x * b.y - a.y * b.x;
     }
 
     private bool CheckRoundEnd()
