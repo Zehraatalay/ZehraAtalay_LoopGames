@@ -1,0 +1,23 @@
+
+# Unity tarafından yeniden oluşturulan klasörler
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/[Mm]emoryCaptures/
+/[Ll]una[Tt]emp/
+
+# Unity Recorder çıktıları
+/[Rr]ecordings/
+
+# IDE ve macOS dosyaları
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+.DS_Store
