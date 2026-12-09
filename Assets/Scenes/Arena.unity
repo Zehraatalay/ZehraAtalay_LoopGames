@@ -8415,6 +8415,7 @@ GameObject:
   - component: {fileID: 817089556}
   - component: {fileID: 817089558}
   - component: {fileID: 817089557}
+  - component: {fileID: 817089559}
   m_Layer: 0
   m_Name: ArenaBattle
   m_TagString: Untagged
@@ -8451,10 +8452,8 @@ MonoBehaviour:
   botSpeed: 2.6
   bounceSpeed: 4.2
   bounceDuration: 0.16
-  hitWhite: {fileID: 0}
-  hitGreen: {fileID: 0}
   deathPuff: {fileID: 0}
-  deathJuice: {fileID: 0}
+  deathJuice: {fileID: 613130981}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0
@@ -8604,6 +8603,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &817089559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817089553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62bc5f22b67504213a78270fc763042f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hitWhite: {fileID: 0}
+  hitGreen: {fileID: 0}
+  deathJuice: {fileID: 613130981}
 --- !u!1 &871921232
 GameObject:
   m_ObjectHideFlags: 0
