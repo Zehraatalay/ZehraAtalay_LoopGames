@@ -1,5 +1,4 @@
 using UnityEngine;
-using Fighter = ArenaBattle.Fighter;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ArenaBattle))]
@@ -76,11 +75,10 @@ public sealed class ArenaHitEffects : MonoBehaviour
         }
     }
 
-
     private void PlaySurvivingHit(Fighter target)
     {
         if (target.Health.TryGetComponent(out AppleDeathVisual visual))
-            visual.PlayBodyHit(target.Body, target.LastHitDirection);
+            visual.PlayBodyHit();
 
         if (deathJuice == null)
             return;

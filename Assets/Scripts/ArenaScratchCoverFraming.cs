@@ -7,53 +7,67 @@ public sealed class ArenaScratchCoverFraming : MonoBehaviour
 {
     [SerializeField] private ArenaLayout arenaLayout;
 
-    // The whole artwork is framed for a 3:4 portrait arena.
-    private const float FullArtworkAspect = 3f / 4f;
+    private const float ArtworkAspect = 2f / 3f;
     private static readonly int SurfaceOffset = Shader.PropertyToID("_Offset");
+
     private ScratchCard card;
 
     private void Awake()
     {
         card = GetComponent<ScratchCardManager>().Card;
-        if (arenaLayout != null && card != null)
-            return;
 
-        Debug.LogError("Assign the Arena Layout and Scratch Card before using cover framing.", this);
-        enabled = false;
+        if (arenaLayout == null || card == null)
+        {
+            Debug.LogError(
+                "Assign the Arena Layout and Scratch Card before using cover framing.",
+                this);
+            enabled = false;
+        }
     }
 
     private void OnEnable()
     {
-        arenaLayout.LayoutChanged += ApplyFraming;
+        arenaLayout.LayoutChanged += OnLayoutChanged;
         card.OnInitialized += OnCardInitialized;
-        ApplyFraming(arenaLayout.PlayableArea);
+        ApplyFraming();
     }
 
     private void OnDisable()
     {
         if (arenaLayout != null)
-            arenaLayout.LayoutChanged -= ApplyFraming;
+            arenaLayout.LayoutChanged -= OnLayoutChanged;
+
         if (card != null)
             card.OnInitialized -= OnCardInitialized;
     }
 
-    private void OnCardInitialized(ScratchCard initializedCard)
+    private void OnLayoutChanged(Rect _)
     {
-        ApplyFraming(arenaLayout.PlayableArea);
+        ApplyFraming();
     }
 
-    private void ApplyFraming(Rect area)
+    private void OnCardInitialized(ScratchCard _)
     {
-        area = arenaLayout.ScratchArea;
-        if (!card.Initialized || area.width <= 0f || area.height <= 0f)
+        ApplyFraming();
+    }
+
+    private void ApplyFraming()
+    {
+        if (!card.Initialized)
             return;
 
-        const float artworkAspect = 2f / 3f;
+        Rect area = arenaLayout.ScratchArea;
+        if (area.width <= 0f || area.height <= 0f)
+            return;
+
         float surfaceAspect = area.width / area.height;
-        float width = Mathf.Min(1f, surfaceAspect / artworkAspect);
-        float height = Mathf.Min(1f, artworkAspect / surfaceAspect);
+        float width = Mathf.Min(1f, surfaceAspect / ArtworkAspect);
+        float height = Mathf.Min(1f, ArtworkAspect / surfaceAspect);
 
         card.SurfaceMaterial.SetVector(SurfaceOffset, new Vector4(
-            (1f - width) * 0.5f, (1f - height) * 0.5f, width, height));
+            (1f - width) * 0.5f,
+            (1f - height) * 0.5f,
+            width,
+            height));
     }
 }

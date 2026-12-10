@@ -59,22 +59,26 @@ public sealed class OrbitingWeapons : MonoBehaviour
             CreateSword();
     }
 
-    public static event System.Action SwordCollected;
+    public enum PickupKind
+    {
+        GroundSword,
+        DeathRewardGroup
+    }
+
+    public event System.Action<PickupKind> PickupCollected;
 
     public void CollectSword()
     {
         AddWeapon();
-        SwordCollected?.Invoke();
+        PickupCollected?.Invoke(PickupKind.GroundSword);
     }
-
-    public static event System.Action RewardCollected;
 
     public void CollectRewardSword(bool playGroupSound)
     {
         AddWeapon();
 
         if (playGroupSound)
-            RewardCollected?.Invoke();
+            PickupCollected?.Invoke(PickupKind.DeathRewardGroup);
     }
 
     public void AddWeapon()

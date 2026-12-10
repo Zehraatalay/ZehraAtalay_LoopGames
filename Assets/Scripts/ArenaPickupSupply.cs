@@ -2,9 +2,10 @@ using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class ArenaPickupSupply : MonoBehaviour
+public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 {
     [SerializeField] private ArenaLayout arenaLayout;
+    [SerializeField] private ArenaBattle arenaBattle;
     [SerializeField] private GameObject pickupTemplate;
     [SerializeField] private Transform player;
     [SerializeField, Min(1)] private int poolSize = 18;
@@ -15,23 +16,60 @@ public sealed class ArenaPickupSupply : MonoBehaviour
     [SerializeField, Min(0f)] private float edgePadding = 0.45f;
     [SerializeField, Min(0.05f)] private float minimumSpacing = 0.85f;
     [SerializeField] private float degreesPerSecond = -55f;
-    private const int SwordsPerDeath = 5;
-    private const int ReservedDeathSlots = 3 * SwordsPerDeath;
-
-    private struct Slot
+   
+    private static readonly int ReservedDeathSlots = ArenaSpawnLayout.EnemyCount * ArenaDeathRewards.SwordsPerDeath;
+    internal struct Slot
     {
         public GameObject Object;
         public Transform Root;
         public Transform Sword;
+
+        public void Activate(Vector2 position, Quaternion rotation)
+        {
+            Vector3 previousPosition = Root.position;
+            Root.position = new Vector3(position.x, position.y, previousPosition.z);
+            Sword.localRotation = rotation;
+            Object.SetActive(true);
+        }
     }
 
     private readonly Collider2D[] overlaps = new Collider2D[1];
     private ContactFilter2D spawnFilter;
     private Slot[] slots;
+    private int GroundSlotCount => slots.Length - ReservedDeathSlots;
     private bool ready;
     private bool stopped;
     private float nextSpawnTime;
     private float angle = -20f;
+    private void OnEnable()
+    {
+        if (arenaBattle == null)
+        {
+            Debug.LogError("Assign Arena Battle on Arena Pickup Supply.", this);
+            enabled = false;
+            return;
+        }
+
+        arenaBattle.DeathRewardEarned += OnDeathRewardEarned;
+        arenaBattle.RoundFinished += OnRoundFinished;
+
+        if (arenaBattle.PlayerWon.HasValue)
+            stopped = true;
+    }
+
+    private void OnDisable()
+    {
+        if (arenaBattle == null)
+            return;
+
+        arenaBattle.DeathRewardEarned -= OnDeathRewardEarned;
+        arenaBattle.RoundFinished -= OnRoundFinished;
+    }
+
+    private void OnRoundFinished(bool playerWon)
+    {
+        stopped = true;
+    }
 
     private IEnumerator Start()
     {
@@ -51,7 +89,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour
         {
             GameObject pickup = Instantiate(pickupTemplate, transform);
             pickup.name = "PooledSwordPickup";
-            if (i >= slots.Length - ReservedDeathSlots)
+            if (i >= GroundSlotCount)
             {
                 foreach (Collider2D collider in pickup.GetComponentsInChildren<Collider2D>(true))
                     collider.enabled = false;
@@ -82,7 +120,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour
 
     private void PlaceStartingPickups(Rect area)
     {
-        int number = Mathf.Clamp(startingCount, 1, slots.Length - ReservedDeathSlots);
+        int number = Mathf.Clamp(startingCount, 1, GroundSlotCount);
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
         int nearbyCount = Mathf.Clamp(startingNearPlayerCount, 0, number);
         for (int i = 0; i < number; i++)
@@ -91,7 +129,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour
             if ((i < nearbyCount && TryFindNearPlayer(area, out position)) ||
                 TryFindOpenPoint(area, out position))
             {
-                Activate(slots[i], position, rotation);
+                slots[i].Activate(position, rotation);
             }
         }
     }
@@ -109,7 +147,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour
             Slot slot = slots[i];
             if (slot.Object.activeSelf)
                 slot.Sword.localRotation = rotation;
-            else if (freeSlot < 0 && i < slots.Length - ReservedDeathSlots)
+            else if (freeSlot < 0 && i < GroundSlotCount)
                 freeSlot = i;
             
         }
@@ -119,71 +157,26 @@ public sealed class ArenaPickupSupply : MonoBehaviour
 
         ScheduleNextSpawn();
         if (TryGetSpawnArea(out Rect area) && TryFindOpenPoint(area, out Vector2 position))
-            Activate(slots[freeSlot], position, rotation);
+            slots[freeSlot].Activate(position, rotation);
     }
-    public void DropDeathSwords(Vector2 center, float bodyRadius, OrbitingWeapons winner)
+
+    private void OnDeathRewardEarned(
+        Vector2 center,
+        float bodyRadius,
+        OrbitingWeapons winner)
     {
         if (!ready || stopped || winner == null)
             return;
 
-        int dropped = 0;
-        Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
-
-        for (int i = slots.Length - ReservedDeathSlots;
-            i < slots.Length && dropped < SwordsPerDeath;
-            i++)
-        {
-            Slot slot = slots[i];
-            if (slot.Object.activeSelf)
-                continue;
-
-            // Bir baloncuk merkezde, diğerleri küçük ve düzensiz bir kümede.
-            Vector2 offset = dropped == 0
-                ? Vector2.zero
-                : Random.insideUnitCircle * (bodyRadius * 0.32f);
-
-            Vector2 start = center + offset;
-            Activate(slot, start, rotation);
-            StartCoroutine(FlyDeathSword(slot, winner, dropped));
-            dropped++;
-        }
+        ArenaDeathRewards.Drop(
+            this,
+            slots,
+            GroundSlotCount,
+            center,
+            bodyRadius,
+            Quaternion.Euler(0f, 0f, angle),
+            winner);
     }
-
-    private IEnumerator FlyDeathSword(Slot slot, OrbitingWeapons winner, int index)
-    {
-        Vector3 start = slot.Root.position;
-        float delay = 0.12f + index * 0.008f;
-        const float travelTime = 0.16f;
-        float elapsed = 0f;
-
-        while (elapsed < delay + travelTime)
-        {
-            if (winner == null || !winner.gameObject.activeInHierarchy)
-            {
-                slot.Object.SetActive(false);
-                yield break;
-            }
-
-            if (elapsed >= delay)
-            {
-                float t = Mathf.Clamp01((elapsed - delay) / travelTime);
-                Vector3 destination = winner.transform.position;
-                destination.z = start.z;
-
-                // İlk anda yavaş, elmaya yaklaşırken daha hızlı.
-                slot.Root.position = Vector3.LerpUnclamped(start, destination, t * t);
-            }
-
-            yield return null;
-            elapsed += Time.deltaTime;
-        }
-
-        slot.Object.SetActive(false);
-
-        if (winner != null && winner.gameObject.activeInHierarchy)
-                winner.CollectRewardSword(index == 0);
-    }
-    public void StopSpawning() => stopped = true;
 
     public bool TryFindNearestPickup(Vector2 origin, out Vector2 position)
     {
@@ -192,7 +185,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour
             return false;
 
         float best = float.PositiveInfinity;
-        for (int i = 0; i < slots.Length - ReservedDeathSlots; i++)
+        for (int i = 0; i < GroundSlotCount; i++)
         {
             Slot slot = slots[i];
             if (!slot.Object.activeInHierarchy)
@@ -258,14 +251,6 @@ public sealed class ArenaPickupSupply : MonoBehaviour
         }
 
         return Physics2D.OverlapCircle(position, 0.35f, spawnFilter, overlaps) == 0;
-    }
-
-    private static void Activate(Slot slot, Vector2 position, Quaternion rotation)
-    {
-        Vector3 previousPosition = slot.Root.position;
-        slot.Root.position = new Vector3(position.x, position.y, previousPosition.z);
-        slot.Sword.localRotation = rotation;
-        slot.Object.SetActive(true);
     }
 
     private void ScheduleNextSpawn()

@@ -18,8 +18,8 @@ public sealed class ArenaCameraFollow : MonoBehaviour
     [SerializeField, Range(0f, 0.02f)] private float clashShakeStrength = 0.006f;
 
     private Vector2 followPosition;
-    private Vector2 shakeDirection;
-    private float shakeTimeLeft;
+    private CameraClashShake clashShake;
+
 
     private void OnSwordClashed(ArenaBattle.SwordClash clash)
     {
@@ -29,11 +29,7 @@ public sealed class ArenaCameraFollow : MonoBehaviour
             viewport.y < 0f || viewport.y > 1f)
             return;
 
-        shakeDirection = clash.FirstDirection.sqrMagnitude > 0.001f
-            ? clash.FirstDirection.normalized
-            : Vector2.right;
-
-        shakeTimeLeft = clashShakeDuration;
+        clashShake.Begin(clash.FirstDirection, clashShakeDuration);
     }
 
     private void OnDisable()
@@ -41,10 +37,10 @@ public sealed class ArenaCameraFollow : MonoBehaviour
         if (arenaBattle != null)
             arenaBattle.SwordClashed -= OnSwordClashed;
 
-        if (shakeTimeLeft > 0f)
+        if (clashShake.IsActive)
             MoveCamera(followPosition);
 
-        shakeTimeLeft = 0f;
+        clashShake.Stop();
     }
 
     private void Awake()
@@ -64,7 +60,7 @@ public sealed class ArenaCameraFollow : MonoBehaviour
 
         view.orthographicSize = viewHalfHeight;
         velocity = Vector2.zero;
-        shakeTimeLeft = 0f;
+        clashShake.Stop();
         followPosition = ClampToArena(player.position);
         MoveCamera(followPosition);
 
@@ -81,18 +77,10 @@ public sealed class ArenaCameraFollow : MonoBehaviour
             : target;
 
         followPosition = ClampToArena(followPosition);
-        Vector2 offset = Vector2.zero;
 
-        if (shakeTimeLeft > 0f && clashShakeDuration > 0f)
-        {
-            float t = 1f - shakeTimeLeft / clashShakeDuration;
-            float fade = (1f - t) * (1f - t);
-            float amplitude = 2f * view.orthographicSize * clashShakeStrength;
-            float wave = Mathf.Cos(t * Mathf.PI * 4f);
-
-            offset = shakeDirection * (amplitude * fade * wave);
-            shakeTimeLeft = Mathf.Max(0f, shakeTimeLeft - Time.deltaTime);
-        }
+        float amplitude = 2f * view.orthographicSize * clashShakeStrength;
+        Vector2 offset = clashShake.Sample(
+            Time.deltaTime, clashShakeDuration, amplitude);
 
         MoveCamera(ClampToArena(followPosition + offset));
     }

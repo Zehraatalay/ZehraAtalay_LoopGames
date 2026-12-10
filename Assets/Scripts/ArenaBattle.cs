@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -9,49 +7,18 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private CharacterHealth player;
     [SerializeField] private Behaviour playerMovement;
-    [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[3];
+    [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[ArenaSpawnLayout.EnemyCount];
     [SerializeField] private ArenaPickupSupply pickupSupply;
-    [SerializeField] private Transform[] pickups = new Transform[0];
-    [SerializeField] private TMP_Text resultLabel;
     [SerializeField, Min(0.1f)] private float botSpeed = 2.6f;
     [SerializeField, Min(0f)] private float bounceSpeed = 4.2f;
     [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
 
 
-// Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
-private readonly bool[,] bodyContacts = new bool[4, 4];
-private bool resumePlayerMovement;
+    // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
+    private BodyContactTracker bodyContacts;
+    private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
-
-    private static readonly Vector2[] SpawnPositions =
-    {
-        new Vector2(0.34f, 0.69f),
-        new Vector2(0.66f, 0.69f),
-        new Vector2(0.50f, 0.31f)
-    };
-
-    internal sealed class Fighter
-    {
-        public CharacterHealth Health;
-        public Rigidbody2D Body;
-        public CircleCollider2D Collider;
-        public OrbitingWeapons Weapons;
-        public float NextHitTime;
-        public Vector2 BounceDirection;
-        public float BounceEndTime;
-
-        public HashSet<SpriteRenderer> PreviousContacts = new HashSet<SpriteRenderer>();
-        public HashSet<SpriteRenderer> Contacts = new HashSet<SpriteRenderer>();
-
-        public bool Alive => Health.gameObject.activeInHierarchy && Health.CurrentHealth > 0;
-        public Vector2 LastHitDirection;
-        public Vector2 LastHitPoint;
-        public Fighter LastAttacker;
-
-
-    }
-
     public readonly struct SwordPose
     {
         public readonly Sprite Sprite;
@@ -98,25 +65,50 @@ private bool resumePlayerMovement;
     }
 
     public event Action<SwordClash> SwordClashed;
-    public event Action AppleHit;
     internal event Action<Fighter, Vector2> BodyHitResolved;
     internal event Action<Fighter, Vector2, float> FighterDied;
+    internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
+    public event Action<bool> RoundFinished;
+    public event Action<OrbitingWeapons.PickupKind> PickupCollected;
+    public bool? PlayerWon => roundState switch
+    {
+        RoundState.Won => true,
+        RoundState.Lost => false,
+        _ => null
+    };
 
 
     private Fighter[] fighters;
-    private bool placed;
-    private bool finished;
+    private enum RoundState
+    {
+        WaitingForLayout,
+        Playing,
+        Won,
+        Lost
+    }
+
+    private RoundState roundState = RoundState.WaitingForLayout;
 
     private void Awake()
     {
-        if (arenaLayout == null || player == null || enemies.Length != 3)
+        if (arenaLayout == null || player == null)
         {
-            Debug.LogError("Assign Arena Layout, Player, and exactly three Enemies.", this);
+            Debug.LogError("Assign Arena Layout and Player on Arena Battle.", this);
             enabled = false;
             return;
         }
 
-        fighters = new Fighter[4];
+        if (enemies == null || enemies.Length != ArenaSpawnLayout.EnemyCount)
+        {
+            Debug.LogError(
+                $"Assign one enemy for each spawn position. Expected {ArenaSpawnLayout.EnemyCount}.",
+                this);
+            enabled = false;
+            return;
+        }
+
+        fighters = new Fighter[1 + enemies.Length];
+        bodyContacts = new BodyContactTracker(fighters);
         fighters[0] = BuildFighter(player);
 
         for (int i = 0; i < enemies.Length; i++)
@@ -128,7 +120,7 @@ private bool resumePlayerMovement;
                 if (fighters[j] == null || fighters[j].Health != enemy)
                     continue;
 
-                Debug.LogError("Assign three distinct enemies and the player.", this);
+                Debug.LogError("Each fighter must be assigned only once.", this);
                 enabled = false;
                 return;
             }
@@ -148,8 +140,35 @@ private bool resumePlayerMovement;
             return;
         }
 
-        if (resultLabel != null)
-            resultLabel.gameObject.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        if (fighters == null)
+            return;
+
+        foreach (Fighter fighter in fighters)
+        {
+            if (fighter?.Weapons != null)
+                fighter.Weapons.PickupCollected += OnFighterPickupCollected;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (fighters == null)
+            return;
+
+        foreach (Fighter fighter in fighters)
+        {
+            if (fighter?.Weapons != null)
+                fighter.Weapons.PickupCollected -= OnFighterPickupCollected;
+        }
+    }
+
+    private void OnFighterPickupCollected(OrbitingWeapons.PickupKind kind)
+    {
+        PickupCollected?.Invoke(kind);
     }
 
     private static Fighter BuildFighter(CharacterHealth health)
@@ -162,51 +181,46 @@ private bool resumePlayerMovement;
             return null;
         }
 
-        return new Fighter
-        {
-            Health = health,
-            Body = body,
-            Collider = collider,
-            Weapons = weapons
-        };
+        return new Fighter(health, body, collider, weapons);
     }
 
     private void FixedUpdate()
     {
-        if (finished)
-            return;
-
-        if (!placed)
+        switch (roundState)
         {
-            Rect area = arenaLayout.PlayableArea;
-            if (area.width <= 0f || area.height <= 0f)
+            case RoundState.WaitingForLayout:
+                TryPlaceEnemies();
                 return;
 
-            for (int i = 1; i < fighters.Length; i++)
-            {
-                Fighter enemy = fighters[i];
-                Vector2 point = SpawnPositions[i - 1];
+            case RoundState.Playing:
+                ResolveClashes();
+                ResolveHits();
 
-                enemy.Body.position = new Vector2(
-                    Mathf.Lerp(area.xMin, area.xMax, point.x),
-                    Mathf.Lerp(area.yMin, area.yMax, point.y));
-            }
+                if (!CheckRoundEnd())
+                    UpdateBodyMovement();
 
-            placed = true;
-            return;
+                return;
+
+            case RoundState.Won:
+            case RoundState.Lost:
+                return;
         }
-
-        ResolveClashes();
-        ResolveHits();
-
-        if (CheckRoundEnd())
-            return;
-
-        UpdateBodyMovement();
     }
 
-    
-    
+    private void TryPlaceEnemies()
+    {
+        Rect area = arenaLayout.PlayableArea;
+        if (area.width <= 0f || area.height <= 0f)
+            return;
+
+        for (int i = 1; i < fighters.Length; i++)
+        {
+            fighters[i].Body.position =
+                ArenaSpawnLayout.GetEnemyWorldPosition(i - 1, area);
+        }
+
+        roundState = RoundState.Playing;
+    }
     
     private void UpdateBodyMovement()
     {
@@ -221,33 +235,8 @@ private bool resumePlayerMovement;
             for (int j = i + 1; j < fighters.Length; j++)
             {
                 Fighter second = fighters[j];
-                if (!second.Alive)
+                if (!second.Alive || !bodyContacts.TryBeginContact(i, j, out Vector2 away))
                     continue;
-
-                ColliderDistance2D contact = first.Collider.Distance(second.Collider);
-                if (!contact.isValid)
-                    continue;
-
-                // Yeni bir sekme için önce iki gövdenin ayrılması gerekir.
-                if (bodyContacts[i, j])
-                {
-                    if (contact.distance > 0.12f)
-                        bodyContacts[i, j] = false;
-
-                    continue;
-                }
-
-                if (contact.distance > 0.02f)
-                    continue;
-
-                bodyContacts[i, j] = true;
-
-                Vector2 away = (Vector2)first.Collider.bounds.center
-                            - (Vector2)second.Collider.bounds.center;
-
-                away = away.sqrMagnitude > 0.000001f
-                    ? away.normalized
-                    : Vector2.right;
 
                 StartBounce(first, away, now);
                 StartBounce(second, -away, now);
@@ -260,24 +249,21 @@ private bool resumePlayerMovement;
             if (!fighter.Alive)
                 continue;
 
-            float remaining = fighter.BounceEndTime - now;
-            if (remaining > 0f)
+            if (fighter.TryGetBounceVelocity(
+                    now, bounceDuration, bounceSpeed, out Vector2 bounceVelocity))
             {
-                // İlk anda hızlı ayrılır, sonra yavaşlar.
-                float strength = Mathf.Clamp01(remaining / bounceDuration);
-                fighter.Body.linearVelocity =
-                    fighter.BounceDirection * (bounceSpeed * strength);
+                fighter.Body.linearVelocity = bounceVelocity;
                 continue;
             }
 
             if (i > 0)
             {
+                IPickupLocator pickupLocator = pickupSupply != null ? pickupSupply : null;
                 fighter.Body.linearVelocity = ArenaBotSteering.CalculateVelocity(
-                    i, fighters, botSpeed, pickupSupply, pickups);
+                    i, fighters, botSpeed, pickupLocator);
             }
             else if (resumePlayerMovement)
             {
-                fighter.Body.linearVelocity = Vector2.zero;
                 playerMovement.enabled = true;
                 resumePlayerMovement = false;
             }
@@ -286,15 +272,7 @@ private bool resumePlayerMovement;
 
     private void StartBounce(Fighter fighter, Vector2 direction, float now)
     {
-        if (fighter.BounceEndTime > now)
-        {
-            Vector2 combined = fighter.BounceDirection + direction;
-            if (combined.sqrMagnitude > 0.0001f)
-                direction = combined.normalized;
-        }
-
-        fighter.BounceDirection = direction;
-        fighter.BounceEndTime = now + bounceDuration;
+        fighter.BeginBounce(direction, now, bounceDuration);
 
         if (fighter == fighters[0] &&
             playerMovement != null &&
@@ -305,11 +283,6 @@ private bool resumePlayerMovement;
         }
     }
     
-        
-    
-
-    
-
     private void ResolveClashes()
     {
         for (int i = 0; i < fighters.Length; i++)
@@ -324,7 +297,7 @@ private bool resumePlayerMovement;
 
                 if (!second.Alive ||
                     second.Weapons.WeaponCount == 0 ||
-                    !CanReach(first, second, HitThickness * 2f))
+                    !SwordContactDetector.CanReach(first, second, HitThickness * 2f))
                 {
                     continue;
                 }
@@ -336,148 +309,107 @@ private bool resumePlayerMovement;
 
     private void ClashOnePair(Fighter first, Fighter second)
     {
-        for (int a = 0; a < first.Weapons.WeaponCount; a++)
+        if (!SwordContactDetector.TryFindSwordClash(
+                first.Weapons,
+                second.Weapons,
+                HitThickness * 2f,
+                out int firstIndex,
+                out int secondIndex,
+                out Vector2 point))
         {
-            SpriteRenderer firstSword = first.Weapons.GetWeapon(a);
-            BladeGeometry bladeA = BladeGeometry.FromSprite(firstSword);
-        
-
-            for (int b = 0; b < second.Weapons.WeaponCount; b++)
-            {
-                SpriteRenderer secondSword = second.Weapons.GetWeapon(b);
-                BladeGeometry bladeB = BladeGeometry.FromSprite(secondSword);
-
-                if (!bladeA.TryGetClashPoint(bladeB, 2f * HitThickness, out Vector2 point))
-                    continue;
-
-                Vector2 separate = first.Body.position - second.Body.position;
-                Vector2 swordSeparation =
-                    firstSword.transform.position - secondSword.transform.position;
-
-                Vector2 away = (separate.normalized + swordSeparation.normalized).normalized;
-                if (away == Vector2.zero)
-                    away = Vector2.right;
-
-                var clash = new SwordClash(
-                    new SwordPose(firstSword),
-                    new SwordPose(secondSword),
-                    point,
-                    away);
-
-                first.Weapons.RemoveWeapon(a);
-                second.Weapons.RemoveWeapon(b);
-                SwordClashed?.Invoke(clash);
-                return;
-            }
+            return;
         }
+
+        SpriteRenderer firstSword = first.Weapons.GetWeapon(firstIndex);
+        SpriteRenderer secondSword = second.Weapons.GetWeapon(secondIndex);
+
+        Vector2 bodySeparation = first.Body.position - second.Body.position;
+        Vector2 swordSeparation =
+            firstSword.transform.position - secondSword.transform.position;
+
+        Vector2 away = (bodySeparation.normalized + swordSeparation.normalized).normalized;
+        if (away == Vector2.zero)
+            away = Vector2.right;
+
+        var clash = new SwordClash(
+            new SwordPose(firstSword),
+            new SwordPose(secondSword),
+            point,
+            away);
+
+        first.Weapons.RemoveWeapon(firstIndex);
+        second.Weapons.RemoveWeapon(secondIndex);
+        SwordClashed?.Invoke(clash);
     }
 
     private void ResolveHits()
     {
+        float now = Time.fixedTime;
+
         foreach (Fighter target in fighters)
         {
             if (!target.Alive)
             {
-                target.PreviousContacts.Clear();
+                target.SwordContacts.Clear();
                 continue;
             }
 
-            target.Contacts.Clear();
-            bool newContact = false;
+            bool newContact = SwordContactDetector.TrackBodyContacts(
+                target, fighters, HitThickness);
+
+            if (!newContact)
+                continue;
+
             Vector2 hitPoint = target.Body.position;
-            Bounds body = target.Collider.bounds;
-            Vector2 center = body.center;
-            float reach = Mathf.Max(body.extents.x, body.extents.y) + HitThickness;
+            if (!target.TryReceiveHit(now, HitCooldown))
+                continue;
+            if (target.Alive && target.HitRecoil != null)
+                target.HitRecoil.Begin(target.LastHitDirection);
 
-            foreach (Fighter attacker in fighters)
-            {
-                if (attacker == target ||
-                    !attacker.Alive ||
-                    attacker.Weapons.WeaponCount == 0 ||
-                    !CanReach(attacker, target, reach))
-                {
-                    continue;
-                }
-
-                for (int i = 0; i < attacker.Weapons.WeaponCount; i++)
-                {
-                    SpriteRenderer sword = attacker.Weapons.GetWeapon(i);
-                    BladeGeometry blade = BladeGeometry.FromSprite(sword);
-                    Vector2 closestPoint = blade.ClosestPoint(center);
-
-                    if ((center - closestPoint).sqrMagnitude > reach * reach)
-                        continue;
-
-                    target.Contacts.Add(sword);
-                    if (!newContact && !target.PreviousContacts.Contains(sword))
-                    {
-                        newContact = true;
-                        target.LastHitDirection = center - attacker.Body.position;
-                        target.LastHitPoint = closestPoint;
-                        target.LastAttacker = attacker;
-                    }
-                }
-            }
-
-            HashSet<SpriteRenderer> oldContacts = target.PreviousContacts;
-            target.PreviousContacts = target.Contacts;
-            target.Contacts = oldContacts;
-
-            if (newContact && Time.fixedTime >= target.NextHitTime)
-            {
-                target.NextHitTime = Time.fixedTime + HitCooldown;
-
-                int weaponCount = target.Weapons.WeaponCount;
-                if (weaponCount > 0)
-                {
-                    target.Weapons.RemoveWeapon(weaponCount - 1);
-                }
-                else
-                {
-                    int healthBeforeHit = target.Health.CurrentHealth;
-                    target.Health.TakeDamage(1);
-
-                    if (target.Health.CurrentHealth == healthBeforeHit)
-                        continue;
-                }
-
-                AppleHit?.Invoke();
-                BodyHitResolved?.Invoke(target, hitPoint);
-            }
+            BodyHitResolved?.Invoke(target, hitPoint);
         }
-    }
-
-    private static bool CanReach(Fighter first, Fighter second, float margin)
-    {
-        float distance = first.Weapons.Reach + second.Weapons.Reach + margin;
-        return (first.Body.position - second.Body.position).sqrMagnitude <= distance * distance;
     }
 
     private bool CheckRoundEnd()
     {
-        int remaining = 0;
+        int livingEnemies = ResolveDeathsAndCountLivingEnemies();
+        bool playerAlive = fighters[0].Alive;
+
+        if (playerAlive && livingEnemies > 0)
+            return false;
+
+        FinishRound(playerAlive);
+        return true;
+    }
+
+    private int ResolveDeathsAndCountLivingEnemies()
+    {
+        int livingEnemies = 0;
 
         foreach (Fighter fighter in fighters)
         {
-            if (fighter.Health.CurrentHealth == 0 && fighter.Health.gameObject.activeSelf)
+            GameObject character = fighter.Health.gameObject;
+
+            if (fighter.Health.CurrentHealth == 0 && character.activeSelf)
             {
+                if (fighter.HitRecoil != null)
+                    fighter.HitRecoil.Cancel();
+
                 fighter.Body.linearVelocity = Vector2.zero;
                 HandleDeath(fighter);
-                fighter.Health.gameObject.SetActive(false);
+                character.SetActive(false);
             }
 
             if (fighter != fighters[0] && fighter.Alive)
-                remaining++;
+                livingEnemies++;
         }
 
-        bool playerAlive = fighters[0].Alive;
-        if (playerAlive && remaining > 0)
-            return false;
+        return livingEnemies;
+    }
 
-        finished = true;
-
-        if (pickupSupply != null)
-            pickupSupply.StopSpawning();
+    private void FinishRound(bool playerWon)
+    {
+        roundState = playerWon ? RoundState.Won : RoundState.Lost;
 
         if (playerMovement != null)
             playerMovement.enabled = false;
@@ -491,13 +423,7 @@ private bool resumePlayerMovement;
             fighter.Weapons.PauseOrbit();
         }
 
-        if (resultLabel != null)
-        {
-            resultLabel.text = playerAlive ? "WIN" : "DEFEAT";
-            resultLabel.gameObject.SetActive(true);
-        }
-
-        return true;
+        RoundFinished?.Invoke(playerWon);
     }
 
     private void HandleDeath(Fighter fighter)
@@ -506,12 +432,11 @@ private bool resumePlayerMovement;
         Vector2 center = bounds.center;
         float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
 
-        if (fighter != fighters[0] && pickupSupply != null)
+        if (fighter != fighters[0])
         {
             Fighter winner = fighter.LastAttacker;
-
             if (winner != null && winner.Alive)
-                pickupSupply.DropDeathSwords(center, radius, winner.Weapons);
+                DeathRewardEarned?.Invoke(center, radius, winner.Weapons);
         }
 
         FighterDied?.Invoke(fighter, center, radius);

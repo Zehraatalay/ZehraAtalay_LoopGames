@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ScratchCardAsset;
 using ScratchCardAsset.Core;
 using UnityEngine;
@@ -38,12 +37,9 @@ public sealed class ArenaScratchTrail : MonoBehaviour
         public Vector3 LocalSlot;
         public int LastSeenFrame;
     }
-
-    private readonly Dictionary<Transform, StrokeState> strokes = new Dictionary<Transform, StrokeState>(32);
-    private readonly List<Vector3> vertices = new List<Vector3>(256);
-    private readonly List<Vector2> uv = new List<Vector2>(256);
-    private readonly List<Color32> colors = new List<Color32>(256);
-    private readonly List<int> indices = new List<int>(384);
+    
+    private readonly ScratchStrokeSampler strokeSampler = new ScratchStrokeSampler();
+    private readonly ScratchStampBatch stampBatch = new ScratchStampBatch();
 
     private void Awake()
     {
@@ -93,8 +89,8 @@ public sealed class ArenaScratchTrail : MonoBehaviour
         if (arenaLayout != null)
             arenaLayout.LayoutChanged -= ApplyLayout;
 
-        strokes.Clear();
-        ClearBatch();
+        strokeSampler.Clear();
+        stampBatch.Clear();
         lastMaskSlot = -1;
     }
 
@@ -118,8 +114,8 @@ public sealed class ArenaScratchTrail : MonoBehaviour
         playableArea = arenaLayout.ScratchArea;
         if (area != playableArea)
         {
-            strokes.Clear();
-            ClearBatch();
+            strokeSampler.Clear();
+            stampBatch.Clear();
             lastMaskSlot = -1;
         }
 
@@ -188,7 +184,7 @@ public sealed class ArenaScratchTrail : MonoBehaviour
             }
         }
 
-        if (vertices.Count == 0)
+        if (stampBatch.IsEmpty)
             return;
 
         // Keep samples from every frame, but submit to the mask at a fixed cadence.
@@ -200,15 +196,7 @@ public sealed class ArenaScratchTrail : MonoBehaviour
             DrawStamps(unitsToUv * (Mathf.Max(brushDiameter, bodyBrushDiameter) * 0.5f));
 
         lastMaskSlot = maskSlot;
-        ClearBatch();
-    }
-
-    private void ClearBatch()
-    {
-        vertices.Clear();
-        uv.Clear();
-        colors.Clear();
-        indices.Clear();
+        stampBatch.Clear();
     }
 
     private void AddTip(SpriteRenderer sword, Vector2 halfBrush, int frame)
@@ -225,84 +213,22 @@ public sealed class ArenaScratchTrail : MonoBehaviour
         RecordStroke(pose, position, localPosition, halfBrush, brushDiameter, frame);
     }
 
-    private void RecordStroke(Transform source, Vector2 position, Vector3 localPosition,
-        Vector2 halfBrush, float diameter, int frame)
+    private void RecordStroke(
+        Transform source,
+        Vector2 position,
+        Vector3 localPosition,
+        Vector2 halfBrush,
+        float diameter,
+        int frame)
     {
-        bool hadState = strokes.TryGetValue(source, out StrokeState state);
-        if (hadState && state.LastSeenFrame == frame)
-            return;
-
-        bool continuous = hadState && state.LastSeenFrame == frame - 1 &&
-            state.LocalSlot == localPosition;
-        float distanceSquared = (position - state.LastStamp).sqrMagnitude;
-        const float maxStrokeDistance = 2f;
-        float interval = Mathf.Clamp(diameter * 0.4f, 0.005f, sampleDistance);
-
-        if (!continuous || distanceSquared > maxStrokeDistance * maxStrokeDistance)
-        {
-            AddStamp(position, halfBrush);
-            state.LastStamp = position;
-        }
-        else if (distanceSquared >= interval * interval)
-        {
-            // Overlap adjacent stamps as the tip moves, including at low frame rates.
-            int steps = Mathf.CeilToInt(Mathf.Sqrt(distanceSquared) / interval);
-            for (int i = 1; i <= steps; i++)
-                AddStamp(Vector2.Lerp(state.LastStamp, position, (float)i / steps), halfBrush);
-
-            state.LastStamp = position;
-        }
-
-        state.LocalSlot = localPosition;
-        state.LastSeenFrame = frame;
-        strokes[source] = state;
-    }
-
-    private void AddStamp(Vector2 position, Vector2 halfBrush)
-    {
-        // Keep the reusable mesh within its default 16-bit index range.
-        const int maxVertexCount = 65532;
-        if (vertices.Count >= maxVertexCount)
-            return;
-
-        Vector2 center = new Vector2(
-            (position.x - area.xMin) / area.width,
-            (position.y - area.yMin) / area.height);
-        Vector2 min = center - halfBrush;
-        Vector2 max = center + halfBrush;
-        if (max.x <= 0f || max.y <= 0f || min.x >= 1f || min.y >= 1f)
-            return;
-
-        int start = vertices.Count;
-        vertices.Add(new Vector3(min.x, max.y, 0f));
-        vertices.Add(new Vector3(max.x, max.y, 0f));
-        vertices.Add(new Vector3(max.x, min.y, 0f));
-        vertices.Add(new Vector3(min.x, min.y, 0f));
-        uv.Add(Vector2.up);
-        uv.Add(Vector2.one);
-        uv.Add(Vector2.right);
-        uv.Add(Vector2.zero);
-        for (int i = 0; i < 4; i++)
-            colors.Add(new Color32(255, 255, 255, 255));
-        indices.Add(start);
-        indices.Add(start + 1);
-        indices.Add(start + 2);
-        indices.Add(start + 2);
-        indices.Add(start + 3);
-        indices.Add(start);
+        strokeSampler.Record(
+            source, position, localPosition, halfBrush,
+            diameter, sampleDistance, frame, area, stampBatch);
     }
 
     private void DrawStamps(Vector2 halfBrush)
     {
-        // All sword and body strokes share the plugin's mask and a single draw.
-        brushMesh.Clear(false);
-        brushMesh.SetVertices(vertices);
-        brushMesh.SetUVs(0, uv);
-        brushMesh.SetColors(colors);
-        brushMesh.SetTriangles(indices, 0, false);
-        // Stamps intersect the unit quad and can overhang by up to one stamp width.
-        brushMesh.bounds = new Bounds(new Vector3(0.5f, 0.5f, 0f),
-            new Vector3(1f + 4f * halfBrush.x, 1f + 4f * halfBrush.y, 1f));
+        stampBatch.WriteTo(brushMesh, halfBrush);
         brushCommands.Clear();
         brushCommands.SetRenderTarget(card.RenderTarget);
         brushCommands.DrawMesh(brushMesh, Matrix4x4.identity, card.BrushMaterial);

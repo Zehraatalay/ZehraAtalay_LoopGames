@@ -23,7 +23,6 @@ public sealed class SwordClashEffects : MonoBehaviour
         public ArenaBattle.SwordClash Clash;
         public float Elapsed;
         public float FirstSpin;
-        public Vector2 FirstDirection;
     }
 
     private ArenaBattle battle;
@@ -76,9 +75,9 @@ public sealed class SwordClashEffects : MonoBehaviour
         Effect effect = available.Count > 0 ? available.Pop() : CreateEffect();
         effect.Clash = clash;
         effect.Elapsed = 0f;
-        effect.FirstDirection = clash.FirstDirection;
+        Vector2 direction = clash.FirstDirection;
         Vector2 lever = (Vector2)clash.First.Position - clash.Point;
-        float torque = lever.x * effect.FirstDirection.y - lever.y * effect.FirstDirection.x;
+        float torque = lever.x * direction.y - lever.y * direction.x;
         effect.FirstSpin = torque < 0f ? -spinSpeed : spinSpeed;
 
         InitializeSword(effect.First, clash.First);
@@ -86,7 +85,7 @@ public sealed class SwordClashEffects : MonoBehaviour
         float z = (clash.First.Position.z + clash.Second.Position.z) * 0.5f;
         Transform flash = effect.Flash.transform;
         flash.SetPositionAndRotation(new Vector3(clash.Point.x, clash.Point.y, z),
-            Quaternion.Euler(0f, 0f, Mathf.Atan2(effect.FirstDirection.y, effect.FirstDirection.x) * Mathf.Rad2Deg));
+            Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
         flash.localScale = Vector3.one * (flashSize * 0.72f);
         effect.Flash.sortingLayerID = clash.First.SortingLayerId;
         effect.Flash.sortingOrder = Mathf.Max(clash.First.SortingOrder, clash.Second.SortingOrder) + 4;
@@ -120,15 +119,19 @@ public sealed class SwordClashEffects : MonoBehaviour
             float distance = speed * (arcDuration * (arc - 0.225f * arc * arc) + afterArc * 0.55f);
             float lift = 4f * arcHeight * arc * (1f - arc);
 
-            UpdateFlyingSword(effect.First, effect.Clash.First, effect.FirstDirection, effect.FirstSpin,
+            Vector2 direction = effect.Clash.FirstDirection;
+
+            UpdateFlyingSword(effect.First, effect.Clash.First, direction, effect.FirstSpin,
                 effect.Elapsed, distance, lift);
-            UpdateFlyingSword(effect.Second, effect.Clash.Second, -effect.FirstDirection, -effect.FirstSpin,
+
+            UpdateFlyingSword(effect.Second, effect.Clash.Second, -direction, -effect.FirstSpin,
                 effect.Elapsed, distance, lift);
 
             if (!effect.Flash.enabled && !effect.First.enabled && !effect.Second.enabled)
                 StopEffect(i);
         }
     }
+    
 
     private void UpdateFlash(Effect effect)
     {

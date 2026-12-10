@@ -1,5 +1,4 @@
 using UnityEngine;
-using Fighter = ArenaBattle.Fighter;
 
 internal static class ArenaBotSteering
 {
@@ -7,27 +6,26 @@ internal static class ArenaBotSteering
         int botIndex,
         Fighter[] fighters,
         float botSpeed,
-        ArenaPickupSupply pickupSupply,
-        Transform[] pickups)
+        IPickupLocator pickupLocator)
     {
         Fighter bot = fighters[botIndex];
         Vector2 desiredVelocity = DesiredBotVelocity(
-            bot, fighters, botSpeed, pickupSupply, pickups);
+            bot, fighters, botSpeed, pickupLocator);
 
         return AvoidBotCrowding(botIndex, desiredVelocity, fighters, botSpeed);
     }
 
     private static Vector2 DesiredBotVelocity(
-    Fighter bot,
-    Fighter[] fighters,
-    float botSpeed,
-    ArenaPickupSupply pickupSupply,
-    Transform[] pickups)
+        Fighter bot,
+        Fighter[] fighters,
+        float botSpeed,
+        IPickupLocator pickupLocator)
     {
         Vector2 origin = bot.Body.position;
 
         if (bot.Weapons.WeaponCount == 0 &&
-            TryFindPickup(origin, pickupSupply, pickups, out Vector2 pickupPosition))
+            pickupLocator != null &&
+            pickupLocator.TryFindNearestPickup(origin, out Vector2 pickupPosition))
         {
             Vector2 velocityToPickup = (pickupPosition - origin) / Time.fixedDeltaTime;
             return Vector2.ClampMagnitude(velocityToPickup, botSpeed);
@@ -141,33 +139,4 @@ internal static class ArenaBotSteering
         return nearest;
     }
 
-    private static bool TryFindPickup(
-    Vector2 origin,
-    ArenaPickupSupply pickupSupply,
-    Transform[] pickups,
-    out Vector2 position)
-    {
-        if (pickupSupply != null)
-            return pickupSupply.TryFindNearestPickup(origin, out position);
-
-        position = default;
-        float best = float.PositiveInfinity;
-
-        foreach (Transform pickup in pickups)
-        {
-            if (pickup == null || !pickup.gameObject.activeInHierarchy)
-                continue;
-
-            Vector2 point = pickup.position;
-            float distance = (point - origin).sqrMagnitude;
-
-            if (distance < best)
-            {
-                best = distance;
-                position = point;
-            }
-        }
-
-        return best < float.PositiveInfinity;
-    }
 }

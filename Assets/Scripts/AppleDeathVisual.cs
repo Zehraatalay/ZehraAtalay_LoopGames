@@ -18,37 +18,18 @@ public sealed class AppleDeathVisual : MonoBehaviour
     private MaterialPropertyBlock properties;
 
     [SerializeField, Min(0.01f)] private float hitFlashDuration = 0.10f;
-    [SerializeField, Min(0.01f)] private float hitRecoilDuration = 0.12f;
-    [SerializeField, Min(0f)] private float hitRecoilBodyWidths = 0.45f;
-
     private Material[] restMaterials;
-    private Rigidbody2D hitBody;
-    private Vector2 recoilVelocity;
-    private float recoilTimeLeft;
     private Coroutine hitFlash;
 
-    public void PlayBodyHit(Rigidbody2D fighterBody, Vector2 direction)
+    public void PlayBodyHit()
     {
-        if (body == null || sources == null)
+        if (body == null || sources == null || flashMaterial == null)
             return;
 
-        if (flashMaterial != null)
-        {
-            if (hitFlash != null)
-                StopCoroutine(hitFlash);
+        if (hitFlash != null)
+            StopCoroutine(hitFlash);
 
-            hitFlash = StartCoroutine(FlashOnHit());
-        }
-
-        if (direction.sqrMagnitude < 0.0001f)
-            return;
-
-        hitBody = fighterBody;
-        recoilTimeLeft = hitRecoilDuration;
-
-        // Hız giderek azalırken toplam mesafe yaklaşık 0.45 elma genişliği.
-        float distance = body.bounds.size.x * hitRecoilBodyWidths;
-        recoilVelocity = direction.normalized * (2f * distance / hitRecoilDuration);
+        hitFlash = StartCoroutine(FlashOnHit());
     }
 
     private IEnumerator FlashOnHit()
@@ -60,22 +41,6 @@ public sealed class AppleDeathVisual : MonoBehaviour
 
         RestoreBodyMaterials();
         hitFlash = null;
-    }
-
-    private void FixedUpdate()
-    {
-        if (recoilTimeLeft <= 0f || hitBody == null)
-            return;
-
-        float step = Mathf.Min(Time.fixedDeltaTime, recoilTimeLeft);
-        float remainingAfterStep = recoilTimeLeft - step;
-        float averageStrength =
-            (recoilTimeLeft + remainingAfterStep) / (2f * hitRecoilDuration);
-
-        hitBody.linearVelocity =
-            recoilVelocity * (averageStrength * step / Time.fixedDeltaTime);
-
-        recoilTimeLeft = remainingAfterStep;
     }
 
     private void RestoreBodyMaterials()
@@ -95,9 +60,6 @@ public sealed class AppleDeathVisual : MonoBehaviour
             hitFlash = null;
             RestoreBodyMaterials();
         }
-
-        recoilTimeLeft = 0f;
-        hitBody = null;
     }
 
     private void OnDisable()
