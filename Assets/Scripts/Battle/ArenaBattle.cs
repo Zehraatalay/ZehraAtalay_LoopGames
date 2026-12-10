@@ -69,7 +69,6 @@ public sealed class ArenaBattle : MonoBehaviour
     internal event Action<Fighter, Vector2> BodyHitResolved;
     internal event Action<Fighter, Vector2, float> FighterDied;
     internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
-    public event Action<OrbitingWeapons.PickupKind> PickupCollected;
     public bool? PlayerWon => roundState switch
     {
         RoundState.Won => true,
@@ -140,35 +139,6 @@ public sealed class ArenaBattle : MonoBehaviour
             return;
         }
 
-    }
-
-    private void OnEnable()
-    {
-        if (fighters == null)
-            return;
-
-        foreach (Fighter fighter in fighters)
-        {
-            if (fighter?.Weapons != null)
-                fighter.Weapons.PickupCollected += OnFighterPickupCollected;
-        }
-    }
-
-    private void OnDisable()
-    {
-        if (fighters == null)
-            return;
-
-        foreach (Fighter fighter in fighters)
-        {
-            if (fighter?.Weapons != null)
-                fighter.Weapons.PickupCollected -= OnFighterPickupCollected;
-        }
-    }
-
-    private void OnFighterPickupCollected(OrbitingWeapons.PickupKind kind)
-    {
-        PickupCollected?.Invoke(kind);
     }
 
     private static Fighter BuildFighter(CharacterHealth health)

@@ -11,6 +11,7 @@ public sealed class OrbitingWeapons : MonoBehaviour
     [SerializeField] private float degreesPerSecond = -80f;
     [SerializeField, Min(0)] private int prewarmCount = 4;
     [SerializeField] private int sortingOrder = 1;
+    [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
 
     private readonly List<SpriteRenderer> swords = new List<SpriteRenderer>();
     private Transform orbit;
@@ -59,18 +60,10 @@ public sealed class OrbitingWeapons : MonoBehaviour
             CreateSword();
     }
 
-    public enum PickupKind
-    {
-        GroundSword,
-        DeathRewardGroup
-    }
-
-    public event System.Action<PickupKind> PickupCollected;
-
     public void CollectSword()
     {
         AddWeapon();
-        PickupCollected?.Invoke(PickupKind.GroundSword);
+        RaisePickupCollected(PickupKind.GroundSword);
     }
 
     public void CollectRewardSword(bool playGroupSound)
@@ -78,7 +71,13 @@ public sealed class OrbitingWeapons : MonoBehaviour
         AddWeapon();
 
         if (playGroupSound)
-            PickupCollected?.Invoke(PickupKind.DeathRewardGroup);
+            RaisePickupCollected(PickupKind.DeathRewardGroup); 
+    }
+
+    private void RaisePickupCollected(PickupKind kind)
+    {
+        if (pickupCollectedChannel != null)
+            pickupCollectedChannel.Raise(kind);
     }
 
     public void AddWeapon()

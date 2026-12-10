@@ -8,6 +8,7 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     [SerializeField] private AudioClip appleHit;
     [SerializeField] private AudioClip bubblePickup;
     [SerializeField] private AudioClip rewardPickup;
+    [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
 
     private ArenaBattle battle;
     private AudioSource source;
@@ -27,25 +28,27 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     {
         battle.SwordClashed += PlayClash;
         battle.BodyHitResolved += PlayHit;
-        battle.PickupCollected += OnPickupCollected;
+        if (pickupCollectedChannel != null)
+            pickupCollectedChannel.Subscribe(OnPickupCollected);
     }
 
     private void OnDisable()
     {
         battle.SwordClashed -= PlayClash;
         battle.BodyHitResolved -= PlayHit;
-        battle.PickupCollected -= OnPickupCollected;
+        if (pickupCollectedChannel != null)
+            pickupCollectedChannel.Unsubscribe(OnPickupCollected);
     }
 
-    private void OnPickupCollected(OrbitingWeapons.PickupKind kind)
+    private void OnPickupCollected(PickupKind kind)
     {
         switch (kind)
         {
-            case OrbitingWeapons.PickupKind.GroundSword:
+            case PickupKind.GroundSword:
                 PlayPickup();
                 break;
 
-            case OrbitingWeapons.PickupKind.DeathRewardGroup:
+            case PickupKind.DeathRewardGroup:
                 PlayRewardPickup();
                 break;
         }

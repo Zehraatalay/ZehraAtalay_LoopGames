@@ -7482,6 +7482,7 @@ MonoBehaviour:
   degreesPerSecond: -240
   prewarmCount: 4
   sortingOrder: 1
+  pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
 --- !u!114 &635148103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8068,6 +8069,7 @@ MonoBehaviour:
   degreesPerSecond: -240
   prewarmCount: 4
   sortingOrder: 1
+  pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
 --- !u!114 &807037732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8498,6 +8500,7 @@ MonoBehaviour:
   appleHit: {fileID: 8300000, guid: c53abba981c2949cb93f91a654ed9138, type: 3}
   bubblePickup: {fileID: 8300000, guid: 4ac706c85a13040a6aadeb504c118912, type: 3}
   rewardPickup: {fileID: 8300000, guid: 0e49fcffb825048889834ca6b62786ef, type: 3}
+  pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
 --- !u!82 &817089558
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9318,6 +9321,7 @@ MonoBehaviour:
   degreesPerSecond: -240
   prewarmCount: 4
   sortingOrder: 1
+  pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
 --- !u!114 &1067786611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11715,6 +11719,7 @@ MonoBehaviour:
   degreesPerSecond: -240
   prewarmCount: 4
   sortingOrder: 1
+  pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
 --- !u!114 &2143030939
 MonoBehaviour:
   m_ObjectHideFlags: 0
