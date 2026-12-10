@@ -692,7 +692,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfe2b722c2508495097d1adf0ce7d3ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   playerBody: {fileID: 635148095}
   swordOwners:
   - {fileID: 635148102}
@@ -716,7 +716,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72b8f9634ede344818cd339da1eac263, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
 --- !u!1 &179903422
 GameObject:
   m_ObjectHideFlags: 0
@@ -1378,7 +1378,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f907ee7b029bd41ecbc6d4537663fdfe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   groundBackground: {fileID: 1040322379}
   groundTile: {fileID: 11400000, guid: 6c0d71e1946d34c6eb34b4b0d313d9b3, type: 2}
   grass2Tile: {fileID: 11400000, guid: ecdd7a99c1da64d028fdc9cb3715dc00, type: 2}
@@ -2099,7 +2099,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 462773bc1fd0e43f59008a8cd7800d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   player: {fileID: 635148094}
   viewHalfHeight: 10.5
   followSmoothTime: 0.1
@@ -2208,7 +2208,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a27cb7d7db114caaa2b9039f66f16aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   deathRewardChannel: {fileID: 11400000, guid: ae5feebe0b87e4ddc85be95e5795a0a0, type: 2}
   pickupTemplate: {fileID: 255080937}
   player: {fileID: 635148094}
@@ -8594,7 +8594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35e6d772a65704b4f9383f033783b71b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   player: {fileID: 635148100}
   playerMovement: {fileID: 635148096}
   enemies:
@@ -8605,7 +8605,7 @@ MonoBehaviour:
   - {x: 0.34, y: 0.69}
   - {x: 0.66, y: 0.69}
   - {x: 0.5, y: 0.31}
-  pickupSupply: {fileID: 539398568}
+  pickupLocatorSource: {fileID: 539398568}
   roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
   fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
@@ -13637,6 +13637,7 @@ Transform:
   - {fileID: 1199026282}
   - {fileID: 2024438970}
   - {fileID: 299414381}
+  - {fileID: 1345684454}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &964702012
@@ -14571,7 +14572,6 @@ GameObject:
   - component: {fileID: 1204473825}
   - component: {fileID: 1204473824}
   - component: {fileID: 1204473823}
-  - component: {fileID: 1204473822}
   m_Layer: 5
   m_Name: ArenaCanvas
   m_TagString: Untagged
@@ -14579,27 +14579,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1204473822
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1204473821}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a57b171de060a4237a916d78547a265b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  arenaCenter: {x: 0, y: 0}
-  arenaSize: {x: 16, y: 24}
-  ground: {fileID: 1040322379}
-  leftWall: {fileID: 1890451805}
-  rightWall: {fileID: 1541602025}
-  topWall: {fileID: 408669994}
-  bottomWall: {fileID: 1320361155}
-  wallThickness: 0.6
-  scratchPadding: 3
 --- !u!114 &1204473823
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15022,6 +15001,59 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &1345684453
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1345684454}
+  - component: {fileID: 1345684455}
+  m_Layer: 0
+  m_Name: ArenaLayout
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1345684454
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345684453}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 954373044}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1345684455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345684453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a57b171de060a4237a916d78547a265b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  arenaCenter: {x: 0, y: 0}
+  arenaSize: {x: 16, y: 24}
+  ground: {fileID: 1040322379}
+  leftWall: {fileID: 1890451805}
+  rightWall: {fileID: 1541602025}
+  topWall: {fileID: 408669994}
+  bottomWall: {fileID: 1320361155}
+  wallThickness: 0.6
+  scratchPadding: 3
 --- !u!1 &1469715207
 GameObject:
   m_ObjectHideFlags: 0
@@ -16542,7 +16574,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80afc078ba98e4437abb76753838330b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arenaLayout: {fileID: 1204473822}
+  arenaLayout: {fileID: 1345684455}
   postSprite: {fileID: -7823323771770370372, guid: 0531c0570135040cd97b7c1e6b1a60e1, type: 3}
   postSpacing: 1.4
   postHeight: 0.58
