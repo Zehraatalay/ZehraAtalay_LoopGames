@@ -1,15 +1,13 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerMovement : MonoBehaviour
+public sealed class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 4f;
 
     private Rigidbody2D body;
-    private Pointer activePointer;
-    private Vector2 dragStart;
-    private Vector2 moveInput;
+    private IMovementInput input;
     private bool movementLocked;
 
     public bool IsMovementLocked => movementLocked;
@@ -22,31 +20,13 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-    }
+        input = GetComponent<IMovementInput>();
 
-    private void Update()
-    {
-        Pointer pointer = Touchscreen.current;
-        if (pointer == null || !pointer.press.isPressed)
-            pointer = Mouse.current;
-
-        if (pointer == null || !pointer.press.isPressed)
+        if (input == null)
         {
-            activePointer = null;
-            moveInput = Vector2.zero;
-            return;
+            Debug.LogError("Player Movement needs a component that implements IMovementInput.", this);
+            enabled = false;
         }
-
-        Vector2 position = pointer.position.ReadValue();
-
-        if (activePointer != pointer)
-        {
-            activePointer = pointer;
-            dragStart = position;
-        }
-
-        float dragRadius = Screen.height * 0.08f;
-        moveInput = Vector2.ClampMagnitude((position - dragStart) / dragRadius, 1f);
     }
 
     private void FixedUpdate()
@@ -54,6 +34,6 @@ public class PlayerMovement : MonoBehaviour
         if (movementLocked)
             return;
 
-        body.linearVelocity = moveInput * moveSpeed;
+        body.linearVelocity = input.MoveInput * moveSpeed;
     }
 }
