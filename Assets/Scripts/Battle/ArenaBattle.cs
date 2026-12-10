@@ -5,7 +5,7 @@ public sealed class ArenaBattle : MonoBehaviour
 {
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private CharacterHealth player;
-    [SerializeField] private Behaviour playerMovement;
+    [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[ArenaSpawnLayout.EnemyCount];
     [SerializeField] private ArenaPickupSupply pickupSupply;
     [SerializeField, Min(0.1f)] private float botSpeed = 2.6f;
@@ -159,7 +159,7 @@ public sealed class ArenaBattle : MonoBehaviour
             }
             else if (resumePlayerMovement)
             {
-                playerMovement.enabled = true;
+                playerMovement.SetMovementLocked(false);
                 resumePlayerMovement = false;
             }
         }
@@ -167,10 +167,10 @@ public sealed class ArenaBattle : MonoBehaviour
 
     private void OnBounceStarted(Fighter fighter)
     {
-        if (fighter != fighters[0] || playerMovement == null || !playerMovement.enabled)
+        if (fighter != fighters[0] || playerMovement == null || playerMovement.IsMovementLocked)
             return;
 
-        playerMovement.enabled = false;
+        playerMovement.SetMovementLocked(true);
         resumePlayerMovement = true;
     }
 
@@ -213,7 +213,7 @@ public sealed class ArenaBattle : MonoBehaviour
         roundState = playerWon ? RoundState.Won : RoundState.Lost;
 
         if (playerMovement != null)
-            playerMovement.enabled = false;
+            playerMovement.SetMovementLocked(true);
 
         foreach (Fighter fighter in fighters)
         {

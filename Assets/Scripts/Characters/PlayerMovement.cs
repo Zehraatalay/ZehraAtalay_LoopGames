@@ -10,6 +10,14 @@ public class PlayerMovement : MonoBehaviour
     private Pointer activePointer;
     private Vector2 dragStart;
     private Vector2 moveInput;
+    private bool movementLocked;
+
+    public bool IsMovementLocked => movementLocked;
+
+    public void SetMovementLocked(bool locked)
+    {
+        movementLocked = locked;
+    }
 
     private void Awake()
     {
@@ -43,6 +51,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (movementLocked)
+            return;
+
         body.linearVelocity = moveInput * moveSpeed;
     }
 }
