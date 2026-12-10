@@ -2,30 +2,29 @@ using TMPro;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(ArenaBattle))]
 public sealed class ArenaRoundResultView : MonoBehaviour
 {
-    [SerializeField] private TMP_Text resultLabel;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
-    private ArenaBattle battle;
+    [SerializeField] private TMP_Text resultLabel;
+    [SerializeField] private string winText = "WIN";
+    [SerializeField] private string defeatText = "DEFEAT";
 
     private void Awake()
     {
-        battle = GetComponent<ArenaBattle>();
+        if (roundFinishedChannel == null || resultLabel == null)
+        {
+            Debug.LogError("Assign Round Finished Channel and Result Label on Arena Round Result View.", this);
+            enabled = false;
+            return;
+        }
+
+        resultLabel.gameObject.SetActive(false);
     }
 
     private void OnEnable()
     {
         if (roundFinishedChannel != null)
             roundFinishedChannel.Subscribe(ShowResult);
-
-        if (resultLabel == null)
-            return;
-
-        if (battle.PlayerWon.HasValue)
-            ShowResult(battle.PlayerWon.Value);
-        else
-            resultLabel.gameObject.SetActive(false);
     }
 
     private void OnDisable()
@@ -36,10 +35,7 @@ public sealed class ArenaRoundResultView : MonoBehaviour
 
     private void ShowResult(bool playerWon)
     {
-        if (resultLabel == null)
-            return;
-
-        resultLabel.text = playerWon ? "WIN" : "DEFEAT";
+        resultLabel.text = playerWon ? winText : defeatText;
         resultLabel.gameObject.SetActive(true);
     }
 }
