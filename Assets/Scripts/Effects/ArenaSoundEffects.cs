@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(ArenaBattle), typeof(AudioSource))]
+[RequireComponent(typeof(AudioSource))]
 public sealed class ArenaSoundEffects : MonoBehaviour
 {
     [SerializeField] private AudioClip swordClash;
@@ -10,14 +10,13 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     [SerializeField] private AudioClip rewardPickup;
     [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
+    [SerializeField] private FighterHitChannel fighterHitChannel;
 
-    private ArenaBattle battle;
     private AudioSource source;
     private float nextBubbleTime;
 
     private void Awake()
     {
-        battle = GetComponent<ArenaBattle>();
         source = GetComponent<AudioSource>();
 
         source.playOnAwake = false;
@@ -29,7 +28,8 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     {
         if (swordClashedChannel != null)
             swordClashedChannel.Subscribe(PlayClash);
-        battle.BodyHitResolved += PlayHit;
+        if (fighterHitChannel != null)
+            fighterHitChannel.Subscribe(PlayHit);
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Subscribe(OnPickupCollected);
     }
@@ -38,7 +38,8 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     {
         if (swordClashedChannel != null)
             swordClashedChannel.Unsubscribe(PlayClash);
-        battle.BodyHitResolved -= PlayHit;
+        if (fighterHitChannel != null)
+            fighterHitChannel.Unsubscribe(PlayHit);
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Unsubscribe(OnPickupCollected);
     }
@@ -63,7 +64,7 @@ public sealed class ArenaSoundEffects : MonoBehaviour
             source.PlayOneShot(swordClash, 0.65f);
     }
 
-    private void PlayHit(Fighter target, Vector2 hitPoint)
+    private void PlayHit(FighterHit hit)
     {
         if (appleHit != null)
             source.PlayOneShot(appleHit, 0.80f);

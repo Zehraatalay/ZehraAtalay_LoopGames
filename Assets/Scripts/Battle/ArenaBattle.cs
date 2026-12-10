@@ -14,6 +14,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
+    [SerializeField] private FighterHitChannel fighterHitChannel;
 
 
     // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
@@ -21,7 +22,6 @@ public sealed class ArenaBattle : MonoBehaviour
     private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
-    internal event Action<Fighter, Vector2> BodyHitResolved;
     internal event Action<Fighter, Vector2, float> FighterDied;
     internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
     public bool? PlayerWon => roundState switch
@@ -293,8 +293,25 @@ public sealed class ArenaBattle : MonoBehaviour
             if (target.Alive && target.HitRecoil != null)
                 target.HitRecoil.Begin(target.LastHitDirection);
 
-            BodyHitResolved?.Invoke(target, hitPoint);
+            RaiseFighterHit(target, hitPoint);
         }
+    }
+
+
+    private void RaiseFighterHit(Fighter target, Vector2 hitPoint)
+    {
+        if (fighterHitChannel == null)
+            return;
+
+        Bounds bounds = target.Collider.bounds;
+        fighterHitChannel.Raise(new FighterHit(
+            target.Health.gameObject,
+            hitPoint,
+            target.LastHitPoint,
+            target.LastHitDirection,
+            bounds.center,
+            Mathf.Max(bounds.extents.x, bounds.extents.y),
+            target.Alive));
     }
 
     private bool CheckRoundEnd()

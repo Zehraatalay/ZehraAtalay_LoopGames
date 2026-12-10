@@ -8449,6 +8449,7 @@ MonoBehaviour:
   bounceDuration: 0.16
   roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
+  fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0
@@ -8504,6 +8505,7 @@ MonoBehaviour:
   rewardPickup: {fileID: 8300000, guid: 0e49fcffb825048889834ca6b62786ef, type: 3}
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
+  fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
 --- !u!82 &817089558
 AudioSource:
   m_ObjectHideFlags: 0
@@ -8616,6 +8618,7 @@ MonoBehaviour:
   hitWhite: {fileID: 0}
   hitGreen: {fileID: 0}
   deathJuice: {fileID: 613130981}
+  fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
 --- !u!1 &871921232
 GameObject:
   m_ObjectHideFlags: 0
