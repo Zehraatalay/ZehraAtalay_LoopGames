@@ -17,9 +17,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
     [SerializeField] private DeathRewardChannel deathRewardChannel;
 
-
-    // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
-    private BodyContactTracker bodyContacts;
+    private FighterBounceResolver bounces;
     private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
@@ -54,7 +52,6 @@ public sealed class ArenaBattle : MonoBehaviour
         }
 
         fighters = new Fighter[1 + enemies.Length];
-        bodyContacts = new BodyContactTracker(fighters);
         fighters[0] = BuildFighter(player);
 
         for (int i = 0; i < enemies.Length; i++)
@@ -85,6 +82,7 @@ public sealed class ArenaBattle : MonoBehaviour
             enabled = false;
             return;
         }
+        bounces = new FighterBounceResolver(fighters, bounceSpeed, bounceDuration, OnBounceStarted);
 
     }
 
@@ -142,23 +140,7 @@ public sealed class ArenaBattle : MonoBehaviour
     private void UpdateBodyMovement()
     {
         float now = Time.fixedTime;
-
-        for (int i = 0; i < fighters.Length; i++)
-        {
-            Fighter first = fighters[i];
-            if (!first.Alive)
-                continue;
-
-            for (int j = i + 1; j < fighters.Length; j++)
-            {
-                Fighter second = fighters[j];
-                if (!second.Alive || !bodyContacts.TryBeginContact(i, j, out Vector2 away))
-                    continue;
-
-                StartBounce(first, away, now);
-                StartBounce(second, -away, now);
-            }
-        }
+        bounces.BeginNewContactBounces(now);
 
         for (int i = 0; i < fighters.Length; i++)
         {
@@ -166,12 +148,8 @@ public sealed class ArenaBattle : MonoBehaviour
             if (!fighter.Alive)
                 continue;
 
-            if (fighter.TryGetBounceVelocity(
-                    now, bounceDuration, bounceSpeed, out Vector2 bounceVelocity))
-            {
-                fighter.Body.linearVelocity = bounceVelocity;
+            if (bounces.TryApplyBounce(fighter, now))
                 continue;
-            }
 
             if (i > 0)
             {
@@ -187,17 +165,13 @@ public sealed class ArenaBattle : MonoBehaviour
         }
     }
 
-    private void StartBounce(Fighter fighter, Vector2 direction, float now)
+    private void OnBounceStarted(Fighter fighter)
     {
-        fighter.BeginBounce(direction, now, bounceDuration);
+        if (fighter != fighters[0] || playerMovement == null || !playerMovement.enabled)
+            return;
 
-        if (fighter == fighters[0] &&
-            playerMovement != null &&
-            playerMovement.enabled)
-        {
-            playerMovement.enabled = false;
-            resumePlayerMovement = true;
-        }
+        playerMovement.enabled = false;
+        resumePlayerMovement = true;
     }
     
     private void ResolveClashes()
