@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 {
     [SerializeField] private ArenaLayout arenaLayout;
-    [SerializeField] private ArenaBattle arenaBattle;
+    [SerializeField] private DeathRewardChannel deathRewardChannel;
     [SerializeField] private CollectiblePickup pickupTemplate;
     [SerializeField] private Transform player;
     [SerializeField, Min(1)] private int poolSize = 18;
@@ -42,29 +42,19 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     private bool stopped;
     private float nextSpawnTime;
     private float angle = -20f;
+    
     private void OnEnable()
     {
-        if (arenaBattle == null)
-        {
-            Debug.LogError("Assign Arena Battle on Arena Pickup Supply.", this);
-            enabled = false;
-            return;
-        }
-
-        arenaBattle.DeathRewardEarned += OnDeathRewardEarned;
+        if (deathRewardChannel != null)
+            deathRewardChannel.Subscribe(OnDeathRewardEarned);
         if (roundFinishedChannel != null)
             roundFinishedChannel.Subscribe(OnRoundFinished);
-
-        if (arenaBattle.PlayerWon.HasValue)
-            stopped = true;
     }
 
     private void OnDisable()
     {
-        if (arenaBattle == null)
-            return;
-
-        arenaBattle.DeathRewardEarned -= OnDeathRewardEarned;
+        if (deathRewardChannel != null)
+            deathRewardChannel.Unsubscribe(OnDeathRewardEarned);
         if (roundFinishedChannel != null)
             roundFinishedChannel.Unsubscribe(OnRoundFinished);
     }
@@ -163,22 +153,19 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
             slots[freeSlot].Activate(position, rotation);
     }
 
-    private void OnDeathRewardEarned(
-        Vector2 center,
-        float bodyRadius,
-        OrbitingWeapons winner)
+    private void OnDeathRewardEarned(DeathReward reward)
     {
-        if (!ready || stopped || winner == null)
+        if (!ready || stopped || reward.Winner == null)
             return;
 
         ArenaDeathRewards.Drop(
             this,
             slots,
             GroundSlotCount,
-            center,
-            bodyRadius,
+            reward.Center,
+            reward.BodyRadius,
             Quaternion.Euler(0f, 0f, angle),
-            winner);
+            reward.Winner);
     }
 
     public bool TryFindNearestPickup(Vector2 origin, out Vector2 position)

@@ -2207,7 +2207,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   arenaLayout: {fileID: 1204473822}
-  arenaBattle: {fileID: 817089554}
+  deathRewardChannel: {fileID: 11400000, guid: ae5feebe0b87e4ddc85be95e5795a0a0, type: 2}
   pickupTemplate: {fileID: 255080937}
   player: {fileID: 635148094}
   poolSize: 18
@@ -8451,6 +8451,7 @@ MonoBehaviour:
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
   fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
   fighterDiedChannel: {fileID: 11400000, guid: dbcaa41d78ad7455bab02d04fbb91da4, type: 2}
+  deathRewardChannel: {fileID: 11400000, guid: ae5feebe0b87e4ddc85be95e5795a0a0, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0

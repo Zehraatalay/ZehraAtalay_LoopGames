@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -16,6 +15,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField] private FighterHitChannel fighterHitChannel;
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
+    [SerializeField] private DeathRewardChannel deathRewardChannel;
 
 
     // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
@@ -23,14 +23,6 @@ public sealed class ArenaBattle : MonoBehaviour
     private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
-    internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
-    public bool? PlayerWon => roundState switch
-    {
-        RoundState.Won => true,
-        RoundState.Lost => false,
-        _ => null
-    };
-
 
     private Fighter[] fighters;
     private enum RoundState
@@ -380,8 +372,10 @@ public sealed class ArenaBattle : MonoBehaviour
         if (fighter != fighters[0])
         {
             Fighter winner = fighter.LastAttacker;
-            if (winner != null && winner.Alive)
-                DeathRewardEarned?.Invoke(center, radius, winner.Weapons);
+            if (winner != null && winner.Alive && deathRewardChannel != null)
+                deathRewardChannel.Raise(new DeathReward(center, radius, winner.Weapons));
+
+
         }
 
         if (fighterDiedChannel != null)
