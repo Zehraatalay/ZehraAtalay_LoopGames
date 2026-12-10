@@ -8,14 +8,12 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[ArenaSpawnLayout.EnemyCount];
     [SerializeField] private ArenaPickupSupply pickupSupply;
-    [SerializeField, Min(0.1f)] private float botSpeed = 2.6f;
-    [SerializeField, Min(0f)] private float bounceSpeed = 4.2f;
-    [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField] private FighterHitChannel fighterHitChannel;
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
     [SerializeField] private DeathRewardChannel deathRewardChannel;
+    [SerializeField] private BattleSettings settings;
 
     private CombatResolver combat;
     private FighterDeathResolver deaths;
@@ -35,9 +33,9 @@ public sealed class ArenaBattle : MonoBehaviour
 
     private void Awake()
     {
-        if (arenaLayout == null || player == null)
+        if (arenaLayout == null || player == null || settings == null)
         {
-            Debug.LogError("Assign Arena Layout and Player on Arena Battle.", this);
+            Debug.LogError("Assign Arena Layout, Player and Battle Settings on Arena Battle.", this);
             enabled = false;
             return;
         }
@@ -82,8 +80,8 @@ public sealed class ArenaBattle : MonoBehaviour
             enabled = false;
             return;
         }
-        bounces = new FighterBounceResolver(fighters, bounceSpeed, bounceDuration, OnBounceStarted);
-        combat = new CombatResolver(fighters, RaiseSwordClash, RaiseFighterHit);
+        bounces = new FighterBounceResolver(fighters, settings.BounceSpeed, settings.BounceDuration, OnBounceStarted);
+        combat = new CombatResolver(fighters, settings.HitCooldown, settings.HitThickness, RaiseSwordClash, RaiseFighterHit);
         deaths = new FighterDeathResolver(fighters, fighters[0], RaiseFighterDied, RaiseDeathReward);
     }
 
@@ -155,7 +153,7 @@ public sealed class ArenaBattle : MonoBehaviour
             {
                 IPickupLocator pickupLocator = pickupSupply != null ? pickupSupply : null;
                 fighter.Body.linearVelocity = ArenaBotSteering.CalculateVelocity(
-                    i, fighters, botSpeed, pickupLocator);
+                    i, fighters, settings.BotSpeed, pickupLocator);
             }
             else if (resumePlayerMovement)
             {

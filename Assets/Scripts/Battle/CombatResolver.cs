@@ -3,19 +3,23 @@ using UnityEngine;
 
 internal sealed class CombatResolver
 {
-    private const float HitCooldown = 0.40f;
-    private const float HitThickness = 0.085f;
-
+    
+    private readonly float hitCooldown;
+    private readonly float hitThickness;
     private readonly Fighter[] fighters;
     private readonly Action<SwordClash> swordClashed;
     private readonly Action<Fighter, Vector2> fighterHit;
 
     public CombatResolver(
         Fighter[] fighters,
+        float hitCooldown,
+        float hitThickness,
         Action<SwordClash> swordClashed,
         Action<Fighter, Vector2> fighterHit)
     {
         this.fighters = fighters;
+        this.hitCooldown = hitCooldown;
+        this.hitThickness = hitThickness;
         this.swordClashed = swordClashed;
         this.fighterHit = fighterHit;
     }
@@ -40,7 +44,7 @@ internal sealed class CombatResolver
 
                 if (!second.Alive ||
                     second.Weapons.WeaponCount == 0 ||
-                    !SwordContactDetector.CanReach(first, second, HitThickness * 2f))
+                    !SwordContactDetector.CanReach(first, second, hitThickness * 2f))
                 {
                     continue;
                 }
@@ -55,7 +59,7 @@ internal sealed class CombatResolver
         if (!SwordContactDetector.TryFindSwordClash(
                 first.Weapons,
                 second.Weapons,
-                HitThickness * 2f,
+                hitThickness * 2f,
                 out int firstIndex,
                 out int secondIndex,
                 out Vector2 point))
@@ -96,13 +100,13 @@ internal sealed class CombatResolver
             }
 
             bool newContact = SwordContactDetector.TrackBodyContacts(
-                target, fighters, HitThickness);
+                target, fighters, hitThickness);
 
             if (!newContact)
                 continue;
 
             Vector2 hitPoint = target.Body.position;
-            if (!target.TryReceiveHit(now, HitCooldown))
+            if (!target.TryReceiveHit(now, hitCooldown))
                 continue;
 
             if (target.Alive && target.HitRecoil != null)
