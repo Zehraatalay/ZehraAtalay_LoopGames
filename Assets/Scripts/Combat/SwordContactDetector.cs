@@ -40,9 +40,7 @@ internal static class SwordContactDetector
                     continue;
 
                 foundNewContact = true;
-                target.LastHitDirection = center - attacker.Body.position;
-                target.LastHitPoint = closestPoint;
-                target.LastAttacker = attacker;
+                target.RecordSwordContact(attacker, center - attacker.Body.position, closestPoint);
             }
         }
 

@@ -16,11 +16,18 @@ internal sealed class Fighter
     private Vector2 bounceDirection;
     private float bounceEndTime;
 
-    public Vector2 LastHitDirection;
-    public Vector2 LastHitPoint;
-    public Fighter LastAttacker;
-
     public SwordContactHistory SwordContacts { get; } = new SwordContactHistory();
+
+    public Vector2 LastHitDirection { get; private set; }
+    public Vector2 LastHitPoint { get; private set; }
+    public Fighter LastAttacker { get; private set; }
+
+    public void RecordSwordContact(Fighter attacker, Vector2 direction, Vector2 point)
+    {
+        LastAttacker = attacker;
+        LastHitDirection = direction;
+        LastHitPoint = point;
+    }
 
     public Fighter(
         CharacterHealth health,
