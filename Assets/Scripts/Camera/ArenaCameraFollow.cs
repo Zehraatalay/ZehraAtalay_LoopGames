@@ -13,7 +13,8 @@ public sealed class ArenaCameraFollow : MonoBehaviour
     private Camera view;
     private Vector2 velocity;
 
-    [SerializeField] private ArenaBattle arenaBattle;
+    
+    [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField, Min(0f)] private float clashShakeDuration = 0.16f;
     [SerializeField, Range(0f, 0.02f)] private float clashShakeStrength = 0.006f;
 
@@ -21,7 +22,7 @@ public sealed class ArenaCameraFollow : MonoBehaviour
     private CameraClashShake clashShake;
 
 
-    private void OnSwordClashed(ArenaBattle.SwordClash clash)
+    private void OnSwordClashed(SwordClash clash)
     {
         // Kamera dışındaki iki düşmanın savaşı oyuncunun ekranını sarsmasın.
         Vector3 viewport = view.WorldToViewportPoint(clash.Point);
@@ -30,17 +31,6 @@ public sealed class ArenaCameraFollow : MonoBehaviour
             return;
 
         clashShake.Begin(clash.FirstDirection, clashShakeDuration);
-    }
-
-    private void OnDisable()
-    {
-        if (arenaBattle != null)
-            arenaBattle.SwordClashed -= OnSwordClashed;
-
-        if (clashShake.IsActive)
-            MoveCamera(followPosition);
-
-        clashShake.Stop();
     }
 
     private void Awake()
@@ -52,7 +42,6 @@ public sealed class ArenaCameraFollow : MonoBehaviour
             enabled = false;
         }
     }
-
     private void OnEnable()
     {
         if (arenaLayout == null || player == null || view == null)
@@ -64,8 +53,19 @@ public sealed class ArenaCameraFollow : MonoBehaviour
         followPosition = ClampToArena(player.position);
         MoveCamera(followPosition);
 
-        if (arenaBattle != null)
-            arenaBattle.SwordClashed += OnSwordClashed;
+        if (swordClashedChannel != null)
+            swordClashedChannel.Subscribe(OnSwordClashed);
+    }
+
+    private void OnDisable()
+    {
+        if (swordClashedChannel != null)
+            swordClashedChannel.Unsubscribe(OnSwordClashed);
+
+        if (clashShake.IsActive)
+            MoveCamera(followPosition);
+
+        clashShake.Stop();
     }
 
     private void LateUpdate()

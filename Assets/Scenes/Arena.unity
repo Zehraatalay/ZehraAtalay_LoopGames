@@ -2102,7 +2102,7 @@ MonoBehaviour:
   viewHalfHeight: 10.5
   followSmoothTime: 0.1
   fenceMargin: 0.65
-  arenaBattle: {fileID: 817089554}
+  swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
   clashShakeDuration: 0.16
   clashShakeStrength: 0.006
 --- !u!1 &536087660
@@ -8448,6 +8448,7 @@ MonoBehaviour:
   bounceSpeed: 4.2
   bounceDuration: 0.16
   roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
+  swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0
@@ -8484,6 +8485,7 @@ MonoBehaviour:
   launchSpeed: 6.5
   arcHeight: 0.5
   spinSpeed: 680
+  swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
 --- !u!114 &817089557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8501,6 +8503,7 @@ MonoBehaviour:
   bubblePickup: {fileID: 8300000, guid: 4ac706c85a13040a6aadeb504c118912, type: 3}
   rewardPickup: {fileID: 8300000, guid: 0e49fcffb825048889834ca6b62786ef, type: 3}
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
+  swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
 --- !u!82 &817089558
 AudioSource:
   m_ObjectHideFlags: 0

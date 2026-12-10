@@ -9,6 +9,7 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     [SerializeField] private AudioClip bubblePickup;
     [SerializeField] private AudioClip rewardPickup;
     [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
+    [SerializeField] private SwordClashedChannel swordClashedChannel;
 
     private ArenaBattle battle;
     private AudioSource source;
@@ -26,7 +27,8 @@ public sealed class ArenaSoundEffects : MonoBehaviour
 
     private void OnEnable()
     {
-        battle.SwordClashed += PlayClash;
+        if (swordClashedChannel != null)
+            swordClashedChannel.Subscribe(PlayClash);
         battle.BodyHitResolved += PlayHit;
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Subscribe(OnPickupCollected);
@@ -34,7 +36,8 @@ public sealed class ArenaSoundEffects : MonoBehaviour
 
     private void OnDisable()
     {
-        battle.SwordClashed -= PlayClash;
+        if (swordClashedChannel != null)
+            swordClashedChannel.Unsubscribe(PlayClash);
         battle.BodyHitResolved -= PlayHit;
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Unsubscribe(OnPickupCollected);
@@ -54,7 +57,7 @@ public sealed class ArenaSoundEffects : MonoBehaviour
         }
     }
 
-    private void PlayClash(ArenaBattle.SwordClash clash)
+    private void PlayClash(SwordClash clash)
     {
         if (swordClash != null)
             source.PlayOneShot(swordClash, 0.65f);

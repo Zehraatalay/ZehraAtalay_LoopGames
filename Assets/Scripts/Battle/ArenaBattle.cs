@@ -13,6 +13,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField, Min(0f)] private float bounceSpeed = 4.2f;
     [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
+    [SerializeField] private SwordClashedChannel swordClashedChannel;
 
 
     // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
@@ -20,52 +21,6 @@ public sealed class ArenaBattle : MonoBehaviour
     private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
-    public readonly struct SwordPose
-    {
-        public readonly Sprite Sprite;
-        public readonly Material Material;
-        public readonly Vector3 Position;
-        public readonly Quaternion Rotation;
-        public readonly Vector3 Scale;
-        public readonly Color Color;
-        public readonly int SortingLayerId;
-        public readonly int SortingOrder;
-
-        public SwordPose(SpriteRenderer renderer)
-        {
-            Transform pose = renderer.transform;
-            Sprite = renderer.sprite;
-            Material = renderer.sharedMaterial;
-            Position = pose.position;
-            Rotation = pose.rotation;
-            Scale = pose.lossyScale;
-            Color = renderer.color;
-            SortingLayerId = renderer.sortingLayerID;
-            SortingOrder = renderer.sortingOrder;
-        }
-    }
-
-    public readonly struct SwordClash
-    {
-        public readonly SwordPose First;
-        public readonly SwordPose Second;
-        public readonly Vector2 Point;
-        public readonly Vector2 FirstDirection;
-
-        public SwordClash(
-            SwordPose first,
-            SwordPose second,
-            Vector2 point,
-            Vector2 firstDirection)
-        {
-            First = first;
-            Second = second;
-            Point = point;
-            FirstDirection = firstDirection;
-        }
-    }
-
-    public event Action<SwordClash> SwordClashed;
     internal event Action<Fighter, Vector2> BodyHitResolved;
     internal event Action<Fighter, Vector2, float> FighterDied;
     internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
@@ -309,7 +264,9 @@ public sealed class ArenaBattle : MonoBehaviour
 
         first.Weapons.RemoveWeapon(firstIndex);
         second.Weapons.RemoveWeapon(secondIndex);
-        SwordClashed?.Invoke(clash);
+        
+        if (swordClashedChannel != null)
+            swordClashedChannel.Raise(clash);
     }
 
     private void ResolveHits()

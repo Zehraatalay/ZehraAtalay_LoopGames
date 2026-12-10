@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(ArenaBattle))]
 public sealed class SwordClashEffects : MonoBehaviour
 {
     [SerializeField] private Camera viewCamera;
@@ -14,18 +13,18 @@ public sealed class SwordClashEffects : MonoBehaviour
     [SerializeField, Min(0.1f)] private float launchSpeed = 6.5f;
     [SerializeField, Min(0f)] private float arcHeight = 0.5f;
     [SerializeField, Min(0f)] private float spinSpeed = 680f;
+    [SerializeField] private SwordClashedChannel swordClashedChannel;
 
     private sealed class Effect
     {
         public SpriteRenderer Flash;
         public SpriteRenderer First;
         public SpriteRenderer Second;
-        public ArenaBattle.SwordClash Clash;
+        public SwordClash Clash;
         public float Elapsed;
         public float FirstSpin;
     }
 
-    private ArenaBattle battle;
     private readonly Stack<Effect> available = new Stack<Effect>();
     private readonly List<Effect> active = new List<Effect>();
     private readonly Plane[] viewPlanes = new Plane[6];
@@ -34,7 +33,6 @@ public sealed class SwordClashEffects : MonoBehaviour
 
     private void Awake()
     {
-        battle = GetComponent<ArenaBattle>();
         BuildFlash();
         for (int i = 0; i < poolSize; i++)
             available.Push(CreateEffect());
@@ -52,14 +50,12 @@ public sealed class SwordClashEffects : MonoBehaviour
             return;
         }
 
-        battle.SwordClashed += PlayClash;
+        if (swordClashedChannel != null) swordClashedChannel.Subscribe(PlayClash);
     }
 
     private void OnDisable()
     {
-        if (battle != null)
-            battle.SwordClashed -= PlayClash;
-
+        if (swordClashedChannel != null) swordClashedChannel.Unsubscribe(PlayClash);
         for (int i = active.Count - 1; i >= 0; i--)
             StopEffect(i);
     }
@@ -70,7 +66,7 @@ public sealed class SwordClashEffects : MonoBehaviour
         Destroy(flashTexture);
     }
 
-    private void PlayClash(ArenaBattle.SwordClash clash)
+    private void PlayClash(SwordClash clash)
     {
         Effect effect = available.Count > 0 ? available.Pop() : CreateEffect();
         effect.Clash = clash;
@@ -161,7 +157,7 @@ public sealed class SwordClashEffects : MonoBehaviour
         available.Push(effect);
     }
 
-    private static void InitializeSword(SpriteRenderer visual, ArenaBattle.SwordPose sword)
+    private static void InitializeSword(SpriteRenderer visual, SwordPose sword)
     {
         visual.sprite = sword.Sprite;
         visual.sharedMaterial = sword.Material;
@@ -173,7 +169,7 @@ public sealed class SwordClashEffects : MonoBehaviour
         visual.enabled = true;
     }
 
-    private void UpdateFlyingSword(SpriteRenderer visual, ArenaBattle.SwordPose sword, Vector2 direction,
+    private void UpdateFlyingSword(SpriteRenderer visual, SwordPose sword, Vector2 direction,
         float spin, float elapsed, float distance, float lift)
     {
         if (!visual.enabled)
