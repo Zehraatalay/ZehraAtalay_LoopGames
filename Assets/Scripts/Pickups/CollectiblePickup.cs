@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class CollectiblePickup : MonoBehaviour
 {
+    [SerializeField] private Transform swordVisual;
+
+    public Transform SwordVisual => swordVisual;
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!gameObject.activeInHierarchy)

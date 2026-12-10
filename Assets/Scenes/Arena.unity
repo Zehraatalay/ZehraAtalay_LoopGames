@@ -1132,6 +1132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be1fe57d8ba5a41ad829c2eb322b7fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  swordVisual: {fileID: 1849364931}
 --- !u!58 &255080938
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -2207,7 +2208,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   arenaLayout: {fileID: 1204473822}
   arenaBattle: {fileID: 817089554}
-  pickupTemplate: {fileID: 255080936}
+  pickupTemplate: {fileID: 255080937}
   player: {fileID: 635148094}
   poolSize: 18
   startingCount: 14

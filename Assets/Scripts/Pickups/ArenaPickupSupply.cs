@@ -6,7 +6,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 {
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private ArenaBattle arenaBattle;
-    [SerializeField] private GameObject pickupTemplate;
+    [SerializeField] private CollectiblePickup pickupTemplate;
     [SerializeField] private Transform player;
     [SerializeField, Min(1)] private int poolSize = 18;
     [SerializeField, Min(1)] private int startingCount = 14;
@@ -74,20 +74,20 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     private IEnumerator Start()
     {
         if (arenaLayout == null || pickupTemplate == null || player == null ||
-            pickupTemplate.transform.Find("SwordVisual") == null)
+            pickupTemplate.SwordVisual == null)
         {
-            Debug.LogError("Assign the arena, player and a pickup with a SwordVisual child.", this);
+            Debug.LogError("Assign the arena, player and a pickup template with a Sword Visual.", this);
             enabled = false;
             yield break;
         }
 
-        pickupTemplate.SetActive(false);
+        pickupTemplate.gameObject.SetActive(false);
         slots = new Slot[Mathf.Max(1, poolSize) + ReservedDeathSlots];
         spawnFilter = new ContactFilter2D { useTriggers = true };
 
         for (int i = 0; i < slots.Length; i++)
         {
-            GameObject pickup = Instantiate(pickupTemplate, transform);
+            CollectiblePickup pickup = Instantiate(pickupTemplate, transform);
             pickup.name = "PooledSwordPickup";
             if (i >= GroundSlotCount)
             {
@@ -96,9 +96,9 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
             }
             slots[i] = new Slot
             {
-                Object = pickup,
+                Object = pickup.gameObject,
                 Root = pickup.transform,
-                Sword = pickup.transform.Find("SwordVisual")
+                Sword = pickup.SwordVisual
             };
         }
 
