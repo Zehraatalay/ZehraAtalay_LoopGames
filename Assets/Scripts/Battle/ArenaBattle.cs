@@ -12,6 +12,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField, Min(0.1f)] private float botSpeed = 2.6f;
     [SerializeField, Min(0f)] private float bounceSpeed = 4.2f;
     [SerializeField, Min(0.02f)] private float bounceDuration = 0.16f;
+    [SerializeField] private RoundFinishedChannel roundFinishedChannel;
 
 
     // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
@@ -68,7 +69,6 @@ public sealed class ArenaBattle : MonoBehaviour
     internal event Action<Fighter, Vector2> BodyHitResolved;
     internal event Action<Fighter, Vector2, float> FighterDied;
     internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
-    public event Action<bool> RoundFinished;
     public event Action<OrbitingWeapons.PickupKind> PickupCollected;
     public bool? PlayerWon => roundState switch
     {
@@ -423,7 +423,8 @@ public sealed class ArenaBattle : MonoBehaviour
             fighter.Weapons.PauseOrbit();
         }
 
-        RoundFinished?.Invoke(playerWon);
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Raise(playerWon);
     }
 
     private void HandleDeath(Fighter fighter)

@@ -16,6 +16,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     [SerializeField, Min(0f)] private float edgePadding = 0.45f;
     [SerializeField, Min(0.05f)] private float minimumSpacing = 0.85f;
     [SerializeField] private float degreesPerSecond = -55f;
+    [SerializeField] private RoundFinishedChannel roundFinishedChannel;
    
     private static readonly int ReservedDeathSlots = ArenaSpawnLayout.EnemyCount * ArenaDeathRewards.SwordsPerDeath;
     internal struct Slot
@@ -51,7 +52,8 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
         }
 
         arenaBattle.DeathRewardEarned += OnDeathRewardEarned;
-        arenaBattle.RoundFinished += OnRoundFinished;
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Subscribe(OnRoundFinished);
 
         if (arenaBattle.PlayerWon.HasValue)
             stopped = true;
@@ -63,7 +65,8 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
             return;
 
         arenaBattle.DeathRewardEarned -= OnDeathRewardEarned;
-        arenaBattle.RoundFinished -= OnRoundFinished;
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Unsubscribe(OnRoundFinished);
     }
 
     private void OnRoundFinished(bool playerWon)

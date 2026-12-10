@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class ArenaRoundResultView : MonoBehaviour
 {
     [SerializeField] private TMP_Text resultLabel;
-
+    [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     private ArenaBattle battle;
 
     private void Awake()
@@ -16,7 +16,8 @@ public sealed class ArenaRoundResultView : MonoBehaviour
 
     private void OnEnable()
     {
-        battle.RoundFinished += ShowResult;
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Subscribe(ShowResult);
 
         if (resultLabel == null)
             return;
@@ -29,7 +30,8 @@ public sealed class ArenaRoundResultView : MonoBehaviour
 
     private void OnDisable()
     {
-        battle.RoundFinished -= ShowResult;
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Unsubscribe(ShowResult);
     }
 
     private void ShowResult(bool playerWon)

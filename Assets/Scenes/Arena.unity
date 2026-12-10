@@ -2218,6 +2218,7 @@ MonoBehaviour:
   edgePadding: 0.45
   minimumSpacing: 0.85
   degreesPerSecond: -55
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!1 &610191129
 GameObject:
   m_ObjectHideFlags: 0
@@ -8254,6 +8255,7 @@ MonoBehaviour:
   botSpeed: 2.6
   bounceSpeed: 4.2
   bounceDuration: 0.16
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0
