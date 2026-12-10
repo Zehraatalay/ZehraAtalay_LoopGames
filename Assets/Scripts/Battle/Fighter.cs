@@ -7,6 +7,7 @@ internal sealed class Fighter
     public CircleCollider2D Collider { get; }
     public OrbitingWeapons Weapons { get; }
     public FighterHitRecoil HitRecoil { get; }
+    public bool IsPlayer { get; }
 
     public bool Alive =>
         Health.gameObject.activeInHierarchy && Health.CurrentHealth > 0;
@@ -25,12 +26,14 @@ internal sealed class Fighter
         CharacterHealth health,
         Rigidbody2D body,
         CircleCollider2D collider,
-        OrbitingWeapons weapons)
+        OrbitingWeapons weapons,
+        bool isPlayer)
     {
         Health = health;
         Body = body;
         Collider = collider;
         Weapons = weapons;
+        IsPlayer = isPlayer;
         HitRecoil = body.GetComponent<FighterHitRecoil>();
     }
 

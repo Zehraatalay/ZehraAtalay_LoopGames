@@ -19,8 +19,10 @@ public sealed class ArenaBattle : MonoBehaviour
     private FighterDeathResolver deaths;
     private FighterBounceResolver bounces;
     private bool resumePlayerMovement;
+    private Fighter playerFighter;
 
     private Fighter[] fighters;
+
     private enum RoundState
     {
         WaitingForLayout,
@@ -50,7 +52,8 @@ public sealed class ArenaBattle : MonoBehaviour
         }
 
         fighters = new Fighter[1 + enemies.Length];
-        fighters[0] = BuildFighter(player);
+        playerFighter = BuildFighter(player, true);   // 24
+        fighters[0] = playerFighter;                   // 24
 
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -66,7 +69,7 @@ public sealed class ArenaBattle : MonoBehaviour
                 return;
             }
 
-            fighters[i + 1] = BuildFighter(enemy);
+            fighters[i + 1] = BuildFighter(enemy, false);   // 24
         }
 
         foreach (Fighter fighter in fighters)
@@ -80,12 +83,13 @@ public sealed class ArenaBattle : MonoBehaviour
             enabled = false;
             return;
         }
+
         bounces = new FighterBounceResolver(fighters, settings.BounceSpeed, settings.BounceDuration, OnBounceStarted);
         combat = new CombatResolver(fighters, settings.HitCooldown, settings.HitThickness, RaiseSwordClash, RaiseFighterHit);
-        deaths = new FighterDeathResolver(fighters, fighters[0], RaiseFighterDied, RaiseDeathReward);
+        deaths = new FighterDeathResolver(fighters, RaiseFighterDied, RaiseDeathReward);   // 24
     }
 
-    private static Fighter BuildFighter(CharacterHealth health)
+    private static Fighter BuildFighter(CharacterHealth health, bool isPlayer)
     {
         if (health == null ||
             !health.TryGetComponent(out Rigidbody2D body) ||
@@ -95,7 +99,7 @@ public sealed class ArenaBattle : MonoBehaviour
             return null;
         }
 
-        return new Fighter(health, body, collider, weapons);
+        return new Fighter(health, body, collider, weapons, isPlayer);
     }
 
     private void FixedUpdate()
@@ -134,7 +138,7 @@ public sealed class ArenaBattle : MonoBehaviour
 
         roundState = RoundState.Playing;
     }
-    
+
     private void UpdateBodyMovement()
     {
         float now = Time.fixedTime;
@@ -149,7 +153,7 @@ public sealed class ArenaBattle : MonoBehaviour
             if (bounces.TryApplyBounce(fighter, now))
                 continue;
 
-            if (i > 0)
+            if (!fighter.IsPlayer)   // 24
             {
                 IPickupLocator pickupLocator = pickupSupply != null ? pickupSupply : null;
                 fighter.Body.linearVelocity = ArenaBotSteering.CalculateVelocity(
@@ -165,39 +169,17 @@ public sealed class ArenaBattle : MonoBehaviour
 
     private void OnBounceStarted(Fighter fighter)
     {
-        if (fighter != fighters[0] || playerMovement == null || playerMovement.IsMovementLocked)
+        if (!fighter.IsPlayer || playerMovement == null || playerMovement.IsMovementLocked)   // 24
             return;
 
         playerMovement.SetMovementLocked(true);
         resumePlayerMovement = true;
     }
 
-    private void RaiseFighterHit(Fighter target, Vector2 hitPoint)
-    {
-        if (fighterHitChannel == null)
-            return;
-
-        Bounds bounds = target.Collider.bounds;
-        fighterHitChannel.Raise(new FighterHit(
-            target.Health.gameObject,
-            hitPoint,
-            target.LastHitPoint,
-            target.LastHitDirection,
-            bounds.center,
-            Mathf.Max(bounds.extents.x, bounds.extents.y),
-            target.Alive));
-    }
-
-    private void RaiseSwordClash(SwordClash clash)
-    {
-        if (swordClashedChannel != null)
-            swordClashedChannel.Raise(clash);
-    }
-
     private bool CheckRoundEnd()
     {
         int livingEnemies = deaths.ResolveDeaths();
-        bool playerAlive = fighters[0].Alive;
+        bool playerAlive = playerFighter.Alive;   // 24
 
         if (playerAlive && livingEnemies > 0)
             return false;
@@ -225,6 +207,29 @@ public sealed class ArenaBattle : MonoBehaviour
         if (roundFinishedChannel != null)
             roundFinishedChannel.Raise(playerWon);
     }
+
+    private void RaiseFighterHit(Fighter target, Vector2 hitPoint)
+    {
+        if (fighterHitChannel == null)
+            return;
+
+        Bounds bounds = target.Collider.bounds;
+        fighterHitChannel.Raise(new FighterHit(
+            target.Health.gameObject,
+            hitPoint,
+            target.LastHitPoint,
+            target.LastHitDirection,
+            bounds.center,
+            Mathf.Max(bounds.extents.x, bounds.extents.y),
+            target.Alive));
+    }
+
+    private void RaiseSwordClash(SwordClash clash)
+    {
+        if (swordClashedChannel != null)
+            swordClashedChannel.Raise(clash);
+    }
+
     private void RaiseFighterDied(FighterDeath death)
     {
         if (fighterDiedChannel != null)
@@ -236,5 +241,4 @@ public sealed class ArenaBattle : MonoBehaviour
         if (deathRewardChannel != null)
             deathRewardChannel.Raise(reward);
     }
-        
 }

@@ -52,8 +52,7 @@ internal static class ArenaBotSteering
         float approach = Mathf.Clamp((distance - standOff) * 4f, 0f, botSpeed);
         Vector2 velocity = forward * approach;
 
-        // Bot başka bir botla kılıç mesafesine girince hafifçe yan adım atsın.
-        if (rival != fighters[0])
+        if (!rival.IsPlayer)
         {
             float sideStepRange = Mathf.Max(0.2f, standOff * 0.35f);
             float proximity = 1f - Mathf.Clamp01((distance - standOff) / sideStepRange);
@@ -79,12 +78,13 @@ internal static class ArenaBotSteering
         Vector2 away = Vector2.zero;
         float strongest = 0f;
 
-        // fighters[0] oyuncu. Burada yalnızca diğer botları kontrol ediyoruz.
-        for (int i = 1; i < fighters.Length; i++)
+        // Yalnızca diğer botlardan kaçınıyoruz, oyuncu hariç.
+        for (int i = 0; i < fighters.Length; i++)
         {
             Fighter other = fighters[i];
-            if (i == botIndex || !other.Alive)
+            if (i == botIndex || other.IsPlayer || !other.Alive)
                 continue;
+
 
             Bounds otherBounds = other.Collider.bounds;
             float otherRadius = Mathf.Max(otherBounds.extents.x, otherBounds.extents.y);

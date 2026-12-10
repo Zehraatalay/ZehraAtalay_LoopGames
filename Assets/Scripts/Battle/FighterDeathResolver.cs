@@ -4,18 +4,15 @@ using UnityEngine;
 internal sealed class FighterDeathResolver
 {
     private readonly Fighter[] fighters;
-    private readonly Fighter player;
     private readonly Action<FighterDeath> died;
     private readonly Action<DeathReward> rewardEarned;
 
     public FighterDeathResolver(
         Fighter[] fighters,
-        Fighter player,
         Action<FighterDeath> died,
         Action<DeathReward> rewardEarned)
     {
         this.fighters = fighters;
-        this.player = player;
         this.died = died;
         this.rewardEarned = rewardEarned;
     }
@@ -32,7 +29,7 @@ internal sealed class FighterDeathResolver
             if (fighter.Health.CurrentHealth == 0 && character.activeSelf)
                 Kill(fighter, character);
 
-            if (fighter != player && fighter.Alive)
+            if (!fighter.IsPlayer && fighter.Alive)
                 livingEnemies++;
         }
 
@@ -50,7 +47,7 @@ internal sealed class FighterDeathResolver
         Vector2 center = bounds.center;
         float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
 
-        if (fighter != player)
+        if (!fighter.IsPlayer)
         {
             Fighter winner = fighter.LastAttacker;
             if (winner != null && winner.Alive)
