@@ -16,8 +16,9 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private FighterHitChannel fighterHitChannel;
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
     [SerializeField] private DeathRewardChannel deathRewardChannel;
-    private CombatResolver combat;
 
+    private CombatResolver combat;
+    private FighterDeathResolver deaths;
     private FighterBounceResolver bounces;
     private bool resumePlayerMovement;
 
@@ -83,6 +84,7 @@ public sealed class ArenaBattle : MonoBehaviour
         }
         bounces = new FighterBounceResolver(fighters, bounceSpeed, bounceDuration, OnBounceStarted);
         combat = new CombatResolver(fighters, RaiseSwordClash, RaiseFighterHit);
+        deaths = new FighterDeathResolver(fighters, fighters[0], RaiseFighterDied, RaiseDeathReward);
     }
 
     private static Fighter BuildFighter(CharacterHealth health)
@@ -196,7 +198,7 @@ public sealed class ArenaBattle : MonoBehaviour
 
     private bool CheckRoundEnd()
     {
-        int livingEnemies = ResolveDeathsAndCountLivingEnemies();
+        int livingEnemies = deaths.ResolveDeaths();
         bool playerAlive = fighters[0].Alive;
 
         if (playerAlive && livingEnemies > 0)
@@ -204,31 +206,6 @@ public sealed class ArenaBattle : MonoBehaviour
 
         FinishRound(playerAlive);
         return true;
-    }
-
-    private int ResolveDeathsAndCountLivingEnemies()
-    {
-        int livingEnemies = 0;
-
-        foreach (Fighter fighter in fighters)
-        {
-            GameObject character = fighter.Health.gameObject;
-
-            if (fighter.Health.CurrentHealth == 0 && character.activeSelf)
-            {
-                if (fighter.HitRecoil != null)
-                    fighter.HitRecoil.Cancel();
-
-                fighter.Body.linearVelocity = Vector2.zero;
-                HandleDeath(fighter);
-                character.SetActive(false);
-            }
-
-            if (fighter != fighters[0] && fighter.Alive)
-                livingEnemies++;
-        }
-
-        return livingEnemies;
     }
 
     private void FinishRound(bool playerWon)
@@ -250,24 +227,16 @@ public sealed class ArenaBattle : MonoBehaviour
         if (roundFinishedChannel != null)
             roundFinishedChannel.Raise(playerWon);
     }
-
-    private void HandleDeath(Fighter fighter)
+    private void RaiseFighterDied(FighterDeath death)
     {
-        Bounds bounds = fighter.Collider.bounds;
-        Vector2 center = bounds.center;
-        float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
-
-        if (fighter != fighters[0])
-        {
-            Fighter winner = fighter.LastAttacker;
-            if (winner != null && winner.Alive && deathRewardChannel != null)
-                deathRewardChannel.Raise(new DeathReward(center, radius, winner.Weapons));
-
-
-        }
-
         if (fighterDiedChannel != null)
-            fighterDiedChannel.Raise(new FighterDeath(fighter.Health.gameObject, center, radius, fighter.LastHitDirection));
+            fighterDiedChannel.Raise(death);
+    }
+
+    private void RaiseDeathReward(DeathReward reward)
+    {
+        if (deathRewardChannel != null)
+            deathRewardChannel.Raise(reward);
     }
         
 }
