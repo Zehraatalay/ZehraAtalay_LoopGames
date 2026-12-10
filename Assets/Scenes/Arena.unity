@@ -8612,6 +8612,7 @@ MonoBehaviour:
   fighterDiedChannel: {fileID: 11400000, guid: dbcaa41d78ad7455bab02d04fbb91da4, type: 2}
   deathRewardChannel: {fileID: 11400000, guid: ae5feebe0b87e4ddc85be95e5795a0a0, type: 2}
   settings: {fileID: 11400000, guid: 2cd622279057d4f519422961857984ba, type: 2}
+  botBrain: {fileID: 11400000, guid: 7ce73abcb030e4e1e86e246926741e9f, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0

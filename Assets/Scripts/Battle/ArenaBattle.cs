@@ -23,6 +23,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
     [SerializeField] private DeathRewardChannel deathRewardChannel;
     [SerializeField] private BattleSettings settings;
+    [SerializeField] private BotBrain botBrain;
 
     private CombatResolver combat;
     private IPickupLocator pickupLocator;
@@ -45,9 +46,9 @@ public sealed class ArenaBattle : MonoBehaviour
 
     private void Awake()
     {
-        if (arenaLayout == null || player == null || settings == null)
+        if (arenaLayout == null || player == null || settings == null || botBrain == null)
         {
-            Debug.LogError("Assign Arena Layout, Player and Battle Settings on Arena Battle.", this);
+            Debug.LogError("Assign Arena Layout, Player, Battle Settings and Bot Brain on Arena Battle.", this);
             enabled = false;
             return;
         }
@@ -177,8 +178,7 @@ public sealed class ArenaBattle : MonoBehaviour
 
             if (!fighter.IsPlayer)   // 24
             {
-                fighter.Body.linearVelocity = ArenaBotSteering.CalculateVelocity(
-                    i, fighters, settings.BotSpeed, pickupLocator);
+                fighter.Body.linearVelocity = botBrain.CalculateVelocity(i, fighters, settings.BotSpeed, pickupLocator);
             }
             else if (resumePlayerMovement)
             {
