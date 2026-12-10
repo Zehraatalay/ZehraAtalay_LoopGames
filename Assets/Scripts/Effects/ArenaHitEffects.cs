@@ -4,7 +4,6 @@ using UnityEngine;
 public sealed class ArenaHitEffects : MonoBehaviour
 {
     [SerializeField] private ParticleSystem hitWhite;
-    [SerializeField] private ParticleSystem hitGreen;
     [SerializeField] private ParticleSystem deathJuice;
     [SerializeField] private FighterHitChannel fighterHitChannel;
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
@@ -30,8 +29,7 @@ public sealed class ArenaHitEffects : MonoBehaviour
         if (hit.Survived)
             PlaySurvivingHit(hit);
 
-        EmitAt(hitWhite, hit.HitPoint, 5);
-        EmitAt(hitGreen, hit.HitPoint, 7);
+        EmitAt(hitWhite, hit.ContactPoint, 8);
     }
 
     private static void EmitAt(ParticleSystem effect, Vector2 point, int count)
