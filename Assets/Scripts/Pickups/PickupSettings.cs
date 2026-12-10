@@ -5,6 +5,8 @@ public sealed class PickupSettings : ScriptableObject
 {
     [Header("Pool")]
     [SerializeField, Min(1)] private int poolSize = 18;
+    [SerializeField, Min(0), Tooltip("How many death reward bursts can be active at the same time.")]
+    private int deathRewardCapacity = 3;
 
     [Header("Round Start")]
     [SerializeField, Min(1)] private int startingCount = 14;
@@ -27,4 +29,5 @@ public sealed class PickupSettings : ScriptableObject
     public float EdgePadding => edgePadding;
     public float MinimumSpacing => minimumSpacing;
     public float DegreesPerSecond => degreesPerSecond;
+    public int DeathRewardCapacity => deathRewardCapacity;
 }

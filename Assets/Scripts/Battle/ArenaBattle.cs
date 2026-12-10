@@ -6,7 +6,14 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private CharacterHealth player;
     [SerializeField] private PlayerMovement playerMovement;
-    [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[ArenaSpawnLayout.EnemyCount];
+    [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[0];
+    [SerializeField, Tooltip("Normalized (0-1) positions inside the playable area, one per enemy.")]
+    private Vector2[] enemySpawnPoints =
+    {
+        new Vector2(0.34f, 0.69f),
+        new Vector2(0.66f, 0.69f),
+        new Vector2(0.50f, 0.31f)
+    };
     [SerializeField] private ArenaPickupSupply pickupSupply;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
@@ -42,11 +49,10 @@ public sealed class ArenaBattle : MonoBehaviour
             return;
         }
 
-        if (enemies == null || enemies.Length != ArenaSpawnLayout.EnemyCount)
+        if (enemies == null || enemies.Length == 0 ||
+            enemySpawnPoints == null || enemySpawnPoints.Length != enemies.Length)
         {
-            Debug.LogError(
-                $"Assign one enemy for each spawn position. Expected {ArenaSpawnLayout.EnemyCount}.",
-                this);
+            Debug.LogError("Assign at least one enemy and exactly one spawn point per enemy.", this);
             enabled = false;
             return;
         }
@@ -132,11 +138,17 @@ public sealed class ArenaBattle : MonoBehaviour
 
         for (int i = 1; i < fighters.Length; i++)
         {
-            fighters[i].Body.position =
-                ArenaSpawnLayout.GetEnemyWorldPosition(i - 1, area);
+            fighters[i].Body.position = ToWorldPoint(enemySpawnPoints[i - 1], area);
         }
 
         roundState = RoundState.Playing;
+    }
+
+    private static Vector2 ToWorldPoint(Vector2 normalized, Rect area)
+    {
+        return new Vector2(
+            Mathf.Lerp(area.xMin, area.xMax, normalized.x),
+            Mathf.Lerp(area.yMin, area.yMax, normalized.y));
     }
 
     private void UpdateBodyMovement()

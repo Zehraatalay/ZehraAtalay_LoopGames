@@ -11,7 +11,8 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     [SerializeField] private PickupSettings settings;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
    
-    private static readonly int ReservedDeathSlots = ArenaSpawnLayout.EnemyCount * ArenaDeathRewards.SwordsPerDeath;
+    private int ReservedDeathSlots => settings.DeathRewardCapacity * ArenaDeathRewards.SwordsPerDeath;
+
     internal struct Slot
     {
         public GameObject Object;
