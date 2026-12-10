@@ -15,6 +15,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField] private FighterHitChannel fighterHitChannel;
+    [SerializeField] private FighterDiedChannel fighterDiedChannel;
 
 
     // Oyuncu ve üç düşman arasındaki gövde temaslarını takip eder.
@@ -22,7 +23,6 @@ public sealed class ArenaBattle : MonoBehaviour
     private bool resumePlayerMovement;
     private const float HitCooldown = 0.40f;
     private const float HitThickness = 0.085f;
-    internal event Action<Fighter, Vector2, float> FighterDied;
     internal event Action<Vector2, float, OrbitingWeapons> DeathRewardEarned;
     public bool? PlayerWon => roundState switch
     {
@@ -384,7 +384,8 @@ public sealed class ArenaBattle : MonoBehaviour
                 DeathRewardEarned?.Invoke(center, radius, winner.Weapons);
         }
 
-        FighterDied?.Invoke(fighter, center, radius);
+        if (fighterDiedChannel != null)
+            fighterDiedChannel.Raise(new FighterDeath(fighter.Health.gameObject, center, radius, fighter.LastHitDirection));
     }
         
 }

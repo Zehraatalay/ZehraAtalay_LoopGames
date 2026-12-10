@@ -8450,6 +8450,7 @@ MonoBehaviour:
   roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
   fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
+  fighterDiedChannel: {fileID: 11400000, guid: dbcaa41d78ad7455bab02d04fbb91da4, type: 2}
 --- !u!4 &817089555
 Transform:
   m_ObjectHideFlags: 0
@@ -8619,6 +8620,7 @@ MonoBehaviour:
   hitGreen: {fileID: 0}
   deathJuice: {fileID: 613130981}
   fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
+  fighterDiedChannel: {fileID: 11400000, guid: dbcaa41d78ad7455bab02d04fbb91da4, type: 2}
 --- !u!1 &871921232
 GameObject:
   m_ObjectHideFlags: 0

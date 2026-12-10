@@ -1,33 +1,28 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(ArenaBattle))]
 public sealed class ArenaHitEffects : MonoBehaviour
 {
     [SerializeField] private ParticleSystem hitWhite;
     [SerializeField] private ParticleSystem hitGreen;
     [SerializeField] private ParticleSystem deathJuice;
     [SerializeField] private FighterHitChannel fighterHitChannel;
-
-    private ArenaBattle battle;
-
-    private void Awake()
-    {
-        battle = GetComponent<ArenaBattle>();
-    }
+    [SerializeField] private FighterDiedChannel fighterDiedChannel;
 
     private void OnEnable()
     {
         if (fighterHitChannel != null)
             fighterHitChannel.Subscribe(OnFighterHit);
-        battle.FighterDied += OnFighterDied;
+        if (fighterDiedChannel != null)
+            fighterDiedChannel.Subscribe(OnFighterDied);
     }
 
     private void OnDisable()
     {
         if (fighterHitChannel != null)
-            fighterHitChannel.Unsubscribe(OnFighterHit); 
-        battle.FighterDied -= OnFighterDied;
+            fighterHitChannel.Unsubscribe(OnFighterHit);
+        if (fighterDiedChannel != null)
+            fighterDiedChannel.Unsubscribe(OnFighterDied);
     }
 
     private void OnFighterHit(FighterHit hit)
@@ -50,10 +45,13 @@ public sealed class ArenaHitEffects : MonoBehaviour
         effect.Emit(count);
     }
 
-    private void OnFighterDied(Fighter fighter, Vector2 center, float radius)
+    private void OnFighterDied(FighterDeath death)
     {
-        if (fighter.Health.TryGetComponent(out AppleDeathVisual visual))
-            visual.Play(battle, fighter.LastHitDirection);
+        if (death.Character.TryGetComponent(out AppleDeathVisual visual))
+            visual.Play(this, death.Direction);
+
+        Vector2 center = death.Center;
+        float radius = death.Radius;
 
         if (deathJuice == null)
             return;
