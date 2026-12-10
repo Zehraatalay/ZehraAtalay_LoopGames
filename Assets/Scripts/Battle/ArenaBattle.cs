@@ -208,13 +208,7 @@ public sealed class ArenaBattle : MonoBehaviour
             playerMovement.SetMovementLocked(true);
 
         foreach (Fighter fighter in fighters)
-        {
-            if (fighter.Health.TryGetComponent(out AppleDeathVisual visual))
-                visual.StopBodyHit();
-
             fighter.Body.linearVelocity = Vector2.zero;
-            fighter.Weapons.PauseOrbit();
-        }
 
         if (roundFinishedChannel != null)
             roundFinishedChannel.Raise(playerWon);

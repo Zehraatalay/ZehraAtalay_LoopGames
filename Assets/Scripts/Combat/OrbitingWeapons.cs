@@ -12,6 +12,7 @@ public sealed class OrbitingWeapons : MonoBehaviour
     [SerializeField, Min(0)] private int prewarmCount = 4;
     [SerializeField] private int sortingOrder = 1;
     [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
+    [SerializeField] private RoundFinishedChannel roundFinishedChannel;
 
     private readonly List<SpriteRenderer> swords = new List<SpriteRenderer>();
     private Transform orbit;
@@ -39,7 +40,7 @@ public sealed class OrbitingWeapons : MonoBehaviour
         ArrangeSwords();
     }
 
-    public void PauseOrbit()
+    private void PauseOrbit()
     {
         orbitPaused = true;
     }
@@ -140,5 +141,21 @@ public sealed class OrbitingWeapons : MonoBehaviour
         renderer.sprite = swordSprite;
         renderer.sortingOrder = sortingOrder;
         swords.Add(renderer);
+    }
+    private void OnEnable()
+    {
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Subscribe(OnRoundFinished);
+    }
+
+    private void OnDisable()
+    {
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Unsubscribe(OnRoundFinished);
+    }
+
+    private void OnRoundFinished(bool playerWon)
+    {
+        PauseOrbit();
     }
 }

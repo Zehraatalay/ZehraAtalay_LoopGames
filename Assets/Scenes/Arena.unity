@@ -7479,6 +7479,7 @@ MonoBehaviour:
   prewarmCount: 4
   sortingOrder: 1
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!114 &635148103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7514,6 +7515,7 @@ MonoBehaviour:
   flashDuration: 0.1
   travelInBodyWidths: 2.4
   spinDegrees: 450
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   walkVisual: {fileID: 475871391}
   body: {fileID: 1003423705}
   hitFlashDuration: 0.1
@@ -8228,6 +8230,7 @@ MonoBehaviour:
   prewarmCount: 4
   sortingOrder: 1
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!114 &807037732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8430,6 +8433,7 @@ MonoBehaviour:
   flashDuration: 0.1
   travelInBodyWidths: 2.4
   spinDegrees: 450
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   walkVisual: {fileID: 891341061}
   body: {fileID: 1469715209}
   hitFlashDuration: 0.1
@@ -14237,6 +14241,7 @@ MonoBehaviour:
   prewarmCount: 4
   sortingOrder: 1
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!114 &1067786611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14439,6 +14444,7 @@ MonoBehaviour:
   flashDuration: 0.1
   travelInBodyWidths: 2.4
   spinDegrees: 450
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   walkVisual: {fileID: 536087661}
   body: {fileID: 1030860364}
   hitFlashDuration: 0.1
@@ -16635,6 +16641,7 @@ MonoBehaviour:
   prewarmCount: 4
   sortingOrder: 1
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!114 &2143030939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16837,6 +16844,7 @@ MonoBehaviour:
   flashDuration: 0.1
   travelInBodyWidths: 2.4
   spinDegrees: 450
+  roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
   walkVisual: {fileID: 812452483}
   body: {fileID: 1263932102}
   hitFlashDuration: 0.1

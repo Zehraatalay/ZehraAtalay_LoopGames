@@ -10,6 +10,7 @@ public sealed class AppleDeathVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float flashDuration = 0.11f;
     [SerializeField, Min(0f)] private float travelInBodyWidths = 2.4f;
     [SerializeField] private float spinDegrees = 270f;
+    [SerializeField] private RoundFinishedChannel roundFinishedChannel;
 
     private Transform ghost;
     private SpriteRenderer[] sources;
@@ -63,7 +64,21 @@ public sealed class AppleDeathVisual : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Subscribe(OnRoundFinished);
+    }
+
     private void OnDisable()
+    {
+        if (roundFinishedChannel != null)
+            roundFinishedChannel.Unsubscribe(OnRoundFinished);
+
+        StopBodyHit();
+    }
+
+    private void OnRoundFinished(bool playerWon)
     {
         StopBodyHit();
     }
