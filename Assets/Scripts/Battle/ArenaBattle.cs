@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 public sealed class ArenaBattle : MonoBehaviour
@@ -14,7 +15,8 @@ public sealed class ArenaBattle : MonoBehaviour
         new Vector2(0.66f, 0.69f),
         new Vector2(0.50f, 0.31f)
     };
-    [SerializeField] private ArenaPickupSupply pickupSupply;
+    [SerializeField, FormerlySerializedAs("pickupSupply"), Tooltip("Any component that implements IPickupLocator.")]
+    private MonoBehaviour pickupLocatorSource;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField] private FighterHitChannel fighterHitChannel;
@@ -23,6 +25,7 @@ public sealed class ArenaBattle : MonoBehaviour
     [SerializeField] private BattleSettings settings;
 
     private CombatResolver combat;
+    private IPickupLocator pickupLocator;
     private FighterDeathResolver deaths;
     private FighterBounceResolver bounces;
     private bool resumePlayerMovement;
@@ -45,6 +48,13 @@ public sealed class ArenaBattle : MonoBehaviour
         if (arenaLayout == null || player == null || settings == null)
         {
             Debug.LogError("Assign Arena Layout, Player and Battle Settings on Arena Battle.", this);
+            enabled = false;
+            return;
+        }
+        pickupLocator = pickupLocatorSource as IPickupLocator;
+        if (pickupLocatorSource != null && pickupLocator == null)
+        {
+            Debug.LogError("Pickup Locator Source must implement IPickupLocator.", this);
             enabled = false;
             return;
         }
@@ -167,7 +177,6 @@ public sealed class ArenaBattle : MonoBehaviour
 
             if (!fighter.IsPlayer)   // 24
             {
-                IPickupLocator pickupLocator = pickupSupply != null ? pickupSupply : null;
                 fighter.Body.linearVelocity = ArenaBotSteering.CalculateVelocity(
                     i, fighters, settings.BotSpeed, pickupLocator);
             }
@@ -176,6 +185,14 @@ public sealed class ArenaBattle : MonoBehaviour
                 playerMovement.SetMovementLocked(false);
                 resumePlayerMovement = false;
             }
+        }
+    }
+    private void OnValidate()
+    {
+        if (pickupLocatorSource != null && !(pickupLocatorSource is IPickupLocator))
+        {
+            Debug.LogWarning($"{pickupLocatorSource.GetType().Name} does not implement IPickupLocator.", this);
+            pickupLocatorSource = null;
         }
     }
 
