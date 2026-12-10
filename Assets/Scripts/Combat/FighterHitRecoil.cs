@@ -9,7 +9,7 @@ public sealed class FighterHitRecoil : MonoBehaviour
     [SerializeField, Min(0f)] private float distanceInBodyWidths = 0.45f;
 
     private Rigidbody2D body;
-    private SpriteRenderer bodyVisual;
+    [SerializeField] private SpriteRenderer bodyVisual;
     private Vector2 initialVelocity;
     private float timeLeft;
 
@@ -17,9 +17,8 @@ public sealed class FighterHitRecoil : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
 
-        Transform bodyTransform = transform.Find("WalkVisual/Body");
-        if (bodyTransform != null)
-            bodyTransform.TryGetComponent(out bodyVisual);
+        if (bodyVisual == null)
+            Debug.LogError("Assign Body Visual on Fighter Hit Recoil.", this);
     }
 
     public void Begin(Vector2 direction)

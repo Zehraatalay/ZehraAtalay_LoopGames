@@ -14,7 +14,8 @@ public sealed class AppleDeathVisual : MonoBehaviour
     private Transform ghost;
     private SpriteRenderer[] sources;
     private SpriteRenderer[] copies;
-    private SpriteRenderer body;
+    [SerializeField] private Transform walkVisual;
+    [SerializeField] private SpriteRenderer body;
     private MaterialPropertyBlock properties;
 
     [SerializeField, Min(0.01f)] private float hitFlashDuration = 0.10f;
@@ -68,16 +69,13 @@ public sealed class AppleDeathVisual : MonoBehaviour
     }
     private void Awake()
     {
-        Transform visual = transform.Find("WalkVisual");
-        if (visual == null)
+        if (walkVisual == null || body == null)
+        {
+            Debug.LogError("Assign Walk Visual and Body on Apple Death Visual.", this);
             return;
+        }
 
-        Transform bodyTransform = visual.Find("Body");
-        if (bodyTransform == null ||
-            !bodyTransform.TryGetComponent(out body))
-            return;
-
-        sources = visual.GetComponentsInChildren<SpriteRenderer>(true);
+        sources = walkVisual.GetComponentsInChildren<SpriteRenderer>(true);
         restMaterials = new Material[sources.Length];
         for (int i = 0; i < sources.Length; i++)
             restMaterials[i] = sources[i].sharedMaterial;
