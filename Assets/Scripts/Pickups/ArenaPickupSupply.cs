@@ -8,14 +8,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     [SerializeField] private DeathRewardChannel deathRewardChannel;
     [SerializeField] private CollectiblePickup pickupTemplate;
     [SerializeField] private Transform player;
-    [SerializeField, Min(1)] private int poolSize = 18;
-    [SerializeField, Min(1)] private int startingCount = 14;
-    [SerializeField, Min(0)] private int startingNearPlayerCount = 6;
-    [SerializeField, Min(0.05f)] private float minimumSpawnDelay = 0.30f;
-    [SerializeField, Min(0.05f)] private float maximumSpawnDelay = 0.55f;
-    [SerializeField, Min(0f)] private float edgePadding = 0.45f;
-    [SerializeField, Min(0.05f)] private float minimumSpacing = 0.85f;
-    [SerializeField] private float degreesPerSecond = -55f;
+    [SerializeField] private PickupSettings settings;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
    
     private static readonly int ReservedDeathSlots = ArenaSpawnLayout.EnemyCount * ArenaDeathRewards.SwordsPerDeath;
@@ -66,16 +59,16 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 
     private IEnumerator Start()
     {
-        if (arenaLayout == null || pickupTemplate == null || player == null ||
+        if (settings == null || arenaLayout == null || pickupTemplate == null || player == null ||
             pickupTemplate.SwordVisual == null)
         {
-            Debug.LogError("Assign the arena, player and a pickup template with a Sword Visual.", this);
+            Debug.LogError("Assign settings, arena, player and a pickup template with a Sword Visual.", this);
             enabled = false;
             yield break;
         }
 
         pickupTemplate.gameObject.SetActive(false);
-        slots = new Slot[Mathf.Max(1, poolSize) + ReservedDeathSlots];
+        slots = new Slot[Mathf.Max(1, settings.PoolSize) + ReservedDeathSlots];
         spawnFilter = new ContactFilter2D { useTriggers = true };
 
         for (int i = 0; i < slots.Length; i++)
@@ -113,9 +106,9 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 
     private void PlaceStartingPickups(Rect area)
     {
-        int number = Mathf.Clamp(startingCount, 1, GroundSlotCount);
+        int number = settings.StartingCount;
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
-        int nearbyCount = Mathf.Clamp(startingNearPlayerCount, 0, number);
+        int nearbyCount = settings.StartingNearPlayerCount;
         for (int i = 0; i < number; i++)
         {
             Vector2 position;
@@ -132,7 +125,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
         if (!ready || stopped)
             return;
 
-        angle = Mathf.Repeat(angle + degreesPerSecond * Time.deltaTime, 360f);
+        angle = Mathf.Repeat(settings.DegreesPerSecond, 360f);
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
         int freeSlot = -1;
         for (int i = 0; i < slots.Length; i++)
@@ -195,10 +188,10 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     private bool TryGetSpawnArea(out Rect area)
     {
         area = arenaLayout.PlayableArea;
-        area.xMin += edgePadding;
-        area.yMin += edgePadding;
-        area.xMax -= edgePadding;
-        area.yMax -= edgePadding;
+        area.xMin += settings.EdgePadding;
+        area.yMin += settings.EdgePadding;
+        area.xMax -= settings.EdgePadding;
+        area.yMax -= settings.EdgePadding;
         return area.width > 0f && area.height > 0f;
     }
 
@@ -233,7 +226,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 
     private bool IsOpen(Vector2 position)
     {
-        float minimumSquared = minimumSpacing * minimumSpacing;
+        float minimumSquared = settings.MinimumSpacing * settings.MinimumSpacing;
         foreach (Slot slot in slots)
         {
             if (slot.Object.activeSelf && (position - (Vector2)slot.Root.position).sqrMagnitude < minimumSquared)
@@ -245,7 +238,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
 
     private void ScheduleNextSpawn()
     {
-        float last = Mathf.Max(minimumSpawnDelay, maximumSpawnDelay);
-        nextSpawnTime = Time.time + Random.Range(minimumSpawnDelay, last);
+        float last = Mathf.Max(settings.MinimumSpawnDelay, settings.MaximumSpawnDelay);
+        nextSpawnTime = Time.time + Random.Range(settings.MinimumSpawnDelay, last);
     }
 }

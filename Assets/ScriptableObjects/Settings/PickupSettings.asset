@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aefb0c74d9084d93b9ce6db2f4fa634, type: 3}
+  m_Name: PickupSettings
+  m_EditorClassIdentifier: 
+  poolSize: 18
+  startingCount: 14
+  startingNearPlayerCount: 6
+  minimumSpawnDelay: 0.3
+  maximumSpawnDelay: 0.55
+  edgePadding: 0.45
+  minimumSpacing: 0.85
+  degreesPerSecond: -55

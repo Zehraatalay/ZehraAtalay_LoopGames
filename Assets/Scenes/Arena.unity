@@ -2210,14 +2210,7 @@ MonoBehaviour:
   deathRewardChannel: {fileID: 11400000, guid: ae5feebe0b87e4ddc85be95e5795a0a0, type: 2}
   pickupTemplate: {fileID: 255080937}
   player: {fileID: 635148094}
-  poolSize: 18
-  startingCount: 14
-  startingNearPlayerCount: 6
-  minimumSpawnDelay: 0.3
-  maximumSpawnDelay: 0.55
-  edgePadding: 0.45
-  minimumSpacing: 0.85
-  degreesPerSecond: -55
+  settings: {fileID: 11400000, guid: 647dcf10ac6994ffcb542148a88c2f08, type: 2}
   roundFinishedChannel: {fileID: 11400000, guid: eba7da082f12e497d95f38b263d715e6, type: 2}
 --- !u!1 &610191129
 GameObject:
