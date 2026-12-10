@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
-public sealed class ArenaBattle : MonoBehaviour
+public sealed class BattleManager : MonoBehaviour
 {
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private CharacterHealth player;
@@ -48,7 +48,7 @@ public sealed class ArenaBattle : MonoBehaviour
     {
         if (arenaLayout == null || player == null || settings == null || botBrain == null)
         {
-            Debug.LogError("Assign Arena Layout, Player, Battle Settings and Bot Brain on Arena Battle.", this);
+            Debug.LogError("Assign Arena Layout, Player, Battle Settings and Bot Brain on Battle Manager.", this);
             enabled = false;
             return;
         }
