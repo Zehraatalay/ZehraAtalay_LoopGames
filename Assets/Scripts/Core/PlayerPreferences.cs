@@ -7,6 +7,7 @@ public sealed class PlayerPreferences : ScriptableObject
     private const string SoundKey = "pref.sound";
     private const string MusicKey = "pref.music";
     private const string VibrationKey = "pref.vibration";
+        private const string NicknameKey = "pref.nickname";
 
     public event Action Changed;
 
@@ -26,6 +27,19 @@ public sealed class PlayerPreferences : ScriptableObject
     {
         get => Load(VibrationKey);
         set => Save(VibrationKey, value);
+    }
+        public string Nickname
+    {
+        get => PlayerPrefs.GetString(NicknameKey, string.Empty);
+        set
+        {
+            if (Nickname == value)
+                return;
+
+            PlayerPrefs.SetString(NicknameKey, value);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
     }
 
     private static bool Load(string key) => PlayerPrefs.GetInt(key, 1) == 1;

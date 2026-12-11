@@ -9,6 +9,10 @@ public sealed class CharacterNameplate : MonoBehaviour
     [SerializeField, Min(0.01f)] private float flagWidth = 0.42f;
     [SerializeField, Min(0f)] private float gap = 0.12f;
     [SerializeField, Min(0.1f)] private float maxNameWidth = 3f;
+    [SerializeField, Tooltip("Player only: shows the saved nickname.")]
+    private PlayerPreferences nicknameSource;
+
+    private string defaultName;
 
     private void OnEnable()
     {
@@ -30,6 +34,14 @@ public sealed class CharacterNameplate : MonoBehaviour
         playerName.richText = false;
         playerName.margin = Vector4.zero;
         playerName.OnPreRenderText += AlignRenderedName;
+        if (defaultName == null)
+            defaultName = playerName.text;
+
+        if (nicknameSource != null)
+        {
+            nicknameSource.Changed += ApplyNickname;
+            ApplyNickname();
+        }
 
         Align(Mathf.Min(playerName.preferredWidth, maxNameWidth));
     }
@@ -38,6 +50,8 @@ public sealed class CharacterNameplate : MonoBehaviour
     {
         if (playerName != null)
             playerName.OnPreRenderText -= AlignRenderedName;
+        if (nicknameSource != null)
+            nicknameSource.Changed -= ApplyNickname;
     }
 
     private void AlignRenderedName(TMP_TextInfo info)
@@ -64,4 +78,11 @@ public sealed class CharacterNameplate : MonoBehaviour
         if (textRect.localPosition != textPosition)
             textRect.localPosition = textPosition;
     }
+
+    private void ApplyNickname()
+    {
+        string nickname = nicknameSource.Nickname;
+        playerName.text = string.IsNullOrWhiteSpace(nickname) ? defaultName : nickname;
+    }
 }
+
