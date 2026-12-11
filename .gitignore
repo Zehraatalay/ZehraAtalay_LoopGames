@@ -21,3 +21,4 @@
 *.slnx
 *.user
 .DS_Store
+Builds/

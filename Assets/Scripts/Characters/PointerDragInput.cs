@@ -11,6 +11,7 @@ public sealed class PointerDragInput : MonoBehaviour, IMovementInput
 
     public Vector2 MoveInput { get; private set; }
     public bool IsPressed => activePointer != null;
+    public Vector2 DragOrigin => dragStart;
     public float DragRadius => Screen.height * dragRadiusScreenFraction;
 
     private void Update()
