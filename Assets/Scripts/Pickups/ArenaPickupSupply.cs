@@ -10,8 +10,11 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
     [SerializeField] private Transform player;
     [SerializeField] private PickupSettings settings;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
+    [SerializeField] private SignalChannel roundStartRequested;
    
     private int ReservedDeathSlots => settings.DeathRewardCapacity * ArenaDeathRewards.SwordsPerDeath;
+    private bool roundStarted;
+    private bool CanStart => roundStartRequested == null || roundStarted;
 
     internal struct Slot
     {
@@ -43,6 +46,8 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
             deathRewardChannel.Subscribe(OnDeathRewardEarned);
         if (roundFinishedChannel != null)
             roundFinishedChannel.Subscribe(OnRoundFinished);
+        if (roundStartRequested != null)
+            roundStartRequested.Subscribe(OnRoundStartRequested);
     }
 
     private void OnDisable()
@@ -51,6 +56,12 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
             deathRewardChannel.Unsubscribe(OnDeathRewardEarned);
         if (roundFinishedChannel != null)
             roundFinishedChannel.Unsubscribe(OnRoundFinished);
+        if (roundStartRequested != null)
+            roundStartRequested.Unsubscribe(OnRoundStartRequested);
+    }
+    private void OnRoundStartRequested()
+    {
+        roundStarted = true;
     }
 
     private void OnRoundFinished(bool playerWon)
@@ -95,7 +106,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
         {
             yield return nextPhysicsStep;
         }
-        while (!stopped && !TryGetSpawnArea(out _));
+        while (!stopped && (!CanStart || !TryGetSpawnArea(out _)));
 
         if (stopped || !TryGetSpawnArea(out Rect area))
             yield break;

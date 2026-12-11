@@ -22,6 +22,7 @@ public sealed class BattleManager : MonoBehaviour
     [SerializeField] private FighterHitChannel fighterHitChannel;
     [SerializeField] private FighterDiedChannel fighterDiedChannel;
     [SerializeField] private DeathRewardChannel deathRewardChannel;
+    [SerializeField] private SignalChannel roundStartRequested;
     [SerializeField] private BattleSettings settings;
     [SerializeField] private BotBrain botBrain;
 
@@ -31,12 +32,14 @@ public sealed class BattleManager : MonoBehaviour
     private FighterBounceResolver bounces;
     private bool resumePlayerMovement;
     private Fighter playerFighter;
+    private bool startRequested;                                   
 
     private Fighter[] fighters;
 
     private enum RoundState
     {
         WaitingForLayout,
+        WaitingForStart,
         Playing,
         Won,
         Lost
@@ -103,7 +106,35 @@ public sealed class BattleManager : MonoBehaviour
 
         bounces = new FighterBounceResolver(fighters, settings.BounceSpeed, settings.BounceDuration, OnBounceStarted);
         combat = new CombatResolver(fighters, settings.HitCooldown, settings.HitThickness, RaiseSwordClash, RaiseFighterHit);
-        deaths = new FighterDeathResolver(fighters, RaiseFighterDied, RaiseDeathReward);   // 24
+        deaths = new FighterDeathResolver(fighters, RaiseFighterDied, RaiseDeathReward);   
+
+        if (roundStartRequested != null && playerMovement != null)
+            playerMovement.SetMovementLocked(true);
+    }
+
+    private void OnEnable()
+    {
+        if (roundStartRequested != null)
+            roundStartRequested.Subscribe(OnRoundStartRequested);
+    }
+
+    private void OnDisable()
+    {
+        if (roundStartRequested != null)
+            roundStartRequested.Unsubscribe(OnRoundStartRequested);
+    }
+
+    private void OnRoundStartRequested()
+    {
+        startRequested = true;
+    }
+
+    private void BeginRound()
+    {
+        roundState = RoundState.Playing;
+
+        if (playerMovement != null)
+            playerMovement.SetMovementLocked(false);
     }
 
     private static Fighter BuildFighter(CharacterHealth health, bool isPlayer)
@@ -125,6 +156,11 @@ public sealed class BattleManager : MonoBehaviour
         {
             case RoundState.WaitingForLayout:
                 TryPlaceEnemies();
+                return;
+
+            case RoundState.WaitingForStart:
+                if (startRequested)
+                    BeginRound();
                 return;
 
             case RoundState.Playing:
@@ -152,7 +188,7 @@ public sealed class BattleManager : MonoBehaviour
             fighters[i].Body.position = ToWorldPoint(enemySpawnPoints[i - 1], area);
         }
 
-        roundState = RoundState.Playing;
+        roundState = roundStartRequested != null ? RoundState.WaitingForStart : RoundState.Playing;
     }
 
     private static Vector2 ToWorldPoint(Vector2 normalized, Rect area)
