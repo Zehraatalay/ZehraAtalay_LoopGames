@@ -10,6 +10,9 @@ public sealed class PointerDragInput : MonoBehaviour, IMovementInput
     private Vector2 dragStart;
 
     public Vector2 MoveInput { get; private set; }
+    public bool IsPressed => activePointer != null;
+    public Vector2 DragOrigin => dragStart;
+    public float DragRadius => Screen.height * dragRadiusScreenFraction;
 
     private void Update()
     {
@@ -32,8 +35,7 @@ public sealed class PointerDragInput : MonoBehaviour, IMovementInput
             dragStart = position;
         }
 
-        float dragRadius = Screen.height * dragRadiusScreenFraction;
-        MoveInput = Vector2.ClampMagnitude((position - dragStart) / dragRadius, 1f);
+        MoveInput = Vector2.ClampMagnitude((position - dragStart) / DragRadius, 1f);
     }
 
     private void OnDisable()
