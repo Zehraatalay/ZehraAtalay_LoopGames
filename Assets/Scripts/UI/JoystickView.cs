@@ -37,7 +37,7 @@ public sealed class JoystickView : MonoBehaviour
         background.anchoredPosition = origin;
 
         float travel = background.rect.width * 0.5f;
-        knob.anchoredPosition = input.MoveInput * travel;
+        knob.anchoredPosition = input.KnobOffset * travel;
         group.alpha = activeAlpha;
     }
 }

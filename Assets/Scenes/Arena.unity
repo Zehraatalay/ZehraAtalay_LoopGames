@@ -8500,7 +8500,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5e249512312b414e9318c07baeb61ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dragRadiusScreenFraction: 0.08
+  dragRadiusScreenFraction: 0.06
+  deadZone: 0.12
+  fullSpeedAt: 0.45
 --- !u!1 &647350701
 GameObject:
   m_ObjectHideFlags: 0
