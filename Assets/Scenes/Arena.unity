@@ -8198,6 +8198,7 @@ MonoBehaviour:
   pickupCollectedChannel: {fileID: 11400000, guid: 82da520bc308c4c6894b51c71ab1b17c, type: 2}
   swordClashedChannel: {fileID: 11400000, guid: 9bb21c03f81a54d28b51fd5302cf65c6, type: 2}
   fighterHitChannel: {fileID: 11400000, guid: e679a4d36e6d24ca38c7f628bfa907fe, type: 2}
+  preferences: {fileID: 11400000, guid: e320610b5d2fb4252bf09dbdb9820951, type: 2}
 --- !u!82 &773706447
 AudioSource:
   m_ObjectHideFlags: 0

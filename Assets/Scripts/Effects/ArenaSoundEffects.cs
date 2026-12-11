@@ -11,6 +11,7 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     [SerializeField] private PickupCollectedChannel pickupCollectedChannel;
     [SerializeField] private SwordClashedChannel swordClashedChannel;
     [SerializeField] private FighterHitChannel fighterHitChannel;
+        [SerializeField] private PlayerPreferences preferences;
 
     private AudioSource source;
     private float nextBubbleTime;
@@ -32,6 +33,9 @@ public sealed class ArenaSoundEffects : MonoBehaviour
             fighterHitChannel.Subscribe(PlayHit);
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Subscribe(OnPickupCollected);
+        if (preferences != null)
+            preferences.Changed += ApplyPreferences;
+        ApplyPreferences();
     }
 
     private void OnDisable()
@@ -42,6 +46,8 @@ public sealed class ArenaSoundEffects : MonoBehaviour
             fighterHitChannel.Unsubscribe(PlayHit);
         if (pickupCollectedChannel != null)
             pickupCollectedChannel.Unsubscribe(OnPickupCollected);
+        if (preferences != null)
+            preferences.Changed -= ApplyPreferences;
     }
 
     private void OnPickupCollected(PickupKind kind)
@@ -82,5 +88,10 @@ public sealed class ArenaSoundEffects : MonoBehaviour
     {
         if (rewardPickup != null)
             source.PlayOneShot(rewardPickup, 0.55f);
+    }
+
+        private void ApplyPreferences()
+    {
+        source.mute = preferences != null && !preferences.SoundEnabled;
     }
 }
