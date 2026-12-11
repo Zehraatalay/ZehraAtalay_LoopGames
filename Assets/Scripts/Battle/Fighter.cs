@@ -51,13 +51,6 @@ internal sealed class Fighter
 
         nextHitTime = now + cooldown;
 
-        int weaponCount = Weapons.WeaponCount;
-        if (weaponCount > 0)
-        {
-            Weapons.RemoveWeapon(weaponCount - 1);
-            return true;
-        }
-
         int healthBeforeHit = Health.CurrentHealth;
         Health.TakeDamage(1);
         return Health.CurrentHealth < healthBeforeHit;
