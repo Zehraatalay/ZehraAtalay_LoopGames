@@ -1522,6 +1522,10 @@ MonoBehaviour:
   grass9Tile: {fileID: 11400000, guid: cc3af284c066e4586b04f87de45e02f6, type: 2}
   stoneTile: {fileID: 11400000, guid: 22a086bb380664d58bb3046aef36e292, type: 2}
   seed: 42
+  randomSeedEachPlay: 1
+  grass2Chance: 10
+  grass9Chance: 8
+  stoneChance: 6
 --- !u!1 &293285626
 GameObject:
   m_ObjectHideFlags: 0
@@ -17748,11 +17752,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   arenaLayout: {fileID: 1345684455}
   postSprite: {fileID: -7823323771770370372, guid: 0531c0570135040cd97b7c1e6b1a60e1, type: 3}
+  horizontalRailSprite: {fileID: -2416459747176235859, guid: f855bd13de96f4f048cfee52415b8987, type: 3}
+  verticalRailSprite: {fileID: 2963790715004418445, guid: b73bb9630fb844c32abc946e66710d24, type: 3}
   postSpacing: 1.4
-  postHeight: 0.58
-  railWidth: 0.13
-  postTint: {r: 1, g: 0.94, b: 0.82, a: 1}
-  railColor: {r: 0.37, g: 0.22, b: 0.11, a: 1}
+  postHeight: 0.75
+  horizontalRailYOffset: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
   sortingLayer: Default
   sortingOrder: 4
 --- !u!1 &2069297753

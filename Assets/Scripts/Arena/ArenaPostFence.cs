@@ -5,27 +5,28 @@ public sealed class ArenaPostFence : MonoBehaviour
 {
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private Sprite postSprite;
+    [SerializeField] private Sprite horizontalRailSprite;
+    [SerializeField] private Sprite verticalRailSprite;
     [SerializeField, Min(0.1f)] private float postSpacing = 2.25f;
     [SerializeField, Min(0.1f)] private float postHeight = 0.80f;
-    [SerializeField, Min(0.01f)] private float railWidth = 0.11f;
-    [SerializeField] private Color postTint = new Color(1f, 0.94f, 0.82f);
-    [SerializeField] private Color railColor = new Color(0.37f, 0.22f, 0.11f);
+    [SerializeField] private float horizontalRailYOffset = 0f;
+    [SerializeField] private Color tint = Color.white;
     [SerializeField] private string sortingLayer = "Default";
     [SerializeField] private int sortingOrder = 4;
 
-    private Sprite railSprite;
+    // Every fence sprite uses the same scale so the pixel-art proportions match.
+    private float pixelScale;
 
     private void Start()
     {
-        if (arenaLayout == null || postSprite == null)
+        if (arenaLayout == null || postSprite == null ||
+            horizontalRailSprite == null || verticalRailSprite == null)
         {
-            Debug.LogError("Assign Arena Layout and Post Sprite on Arena Post Fence.", this);
+            Debug.LogError("Assign Arena Layout, Post Sprite and both Rail Sprites on Arena Post Fence.", this);
             return;
         }
 
-        Texture2D white = Texture2D.whiteTexture;
-        railSprite = Sprite.Create(white, new Rect(0, 0, white.width, white.height),
-            new Vector2(0.5f, 0.5f), white.width, 0, SpriteMeshType.FullRect);
+        pixelScale = postHeight / postSprite.bounds.size.y;
 
         Rect area = arenaLayout.PlayableArea;
         Vector2 bottomLeft = area.min;
@@ -33,62 +34,64 @@ public sealed class ArenaPostFence : MonoBehaviour
         Vector2 bottomRight = new Vector2(topRight.x, bottomLeft.y);
         Vector2 topLeft = new Vector2(bottomLeft.x, topRight.y);
 
-        BuildSide(bottomLeft, bottomRight);
-        BuildSide(bottomRight, topRight);
-        BuildSide(topRight, topLeft);
-        BuildSide(topLeft, bottomLeft);
+        BuildSide(bottomLeft, bottomRight, true);
+        BuildSide(bottomRight, topRight, false);
+        BuildSide(topRight, topLeft, true);
+        BuildSide(topLeft, bottomLeft, false);
     }
 
-    private void BuildSide(Vector2 start, Vector2 end)
+    private void BuildSide(Vector2 start, Vector2 end, bool horizontal)
     {
-        Vector2 line = end - start;
-        float length = line.magnitude;
-        Vector2 direction = line / length;
-        float rotation = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        float length = Vector2.Distance(start, end);
         Vector2 center = (start + end) * 0.5f;
+        float tiledLength = length / pixelScale;
 
-        PlaceSprite("Rail", railSprite, center, rotation,
-            new Vector2(length, railWidth), railColor, sortingOrder);
+        if (horizontal)
+        {
+            var size = new Vector2(tiledLength, horizontalRailSprite.bounds.size.y);
+            PlaceTiled("Rail", horizontalRailSprite, center + Vector2.up * horizontalRailYOffset, size);
+        }
+        else
+        {
+            var size = new Vector2(verticalRailSprite.bounds.size.x, tiledLength);
+            PlaceTiled("Rail", verticalRailSprite, center, size);
+        }
 
         int spans = Mathf.Max(1, Mathf.RoundToInt(length / postSpacing));
-        float width = postHeight * postSprite.bounds.size.x / postSprite.bounds.size.y;
         for (int i = 0; i < spans; i++)
         {
             // Each side owns its first corner. The next side places the shared end corner.
             Vector2 point = Vector2.Lerp(start, end, (float)i / spans);
-            PlaceSprite("Post", postSprite, point, 0f,
-                new Vector2(width, postHeight), postTint, sortingOrder + 2);
+            CreatePiece("Post", postSprite, point, sortingOrder + 2);
         }
     }
 
-    private SpriteRenderer PlaceSprite(string objectName, Sprite sprite, Vector2 center, float rotation,
-        Vector2 worldSize, Color color, int order)
+    private void PlaceTiled(string objectName, Sprite sprite, Vector2 position, Vector2 size)
+    {
+        SpriteRenderer renderer = CreatePiece(objectName, sprite, position, sortingOrder);
+        renderer.drawMode = SpriteDrawMode.Tiled;
+        renderer.tileMode = SpriteTileMode.Continuous;
+        renderer.size = size;
+    }
+
+    private SpriteRenderer CreatePiece(string objectName, Sprite sprite, Vector2 position, int order)
     {
         var item = new GameObject(objectName);
         item.layer = gameObject.layer;
         Transform itemTransform = item.transform;
         itemTransform.SetParent(transform, false);
-        itemTransform.SetPositionAndRotation(
-            new Vector3(center.x, center.y, transform.position.z),
-            Quaternion.Euler(0f, 0f, rotation));
+        itemTransform.position = new Vector3(position.x, position.y, transform.position.z);
 
-        Vector3 scale = itemTransform.lossyScale;
-        Vector3 spriteSize = sprite.bounds.size;
+        Vector3 parentScale = transform.lossyScale;
         itemTransform.localScale = new Vector3(
-            worldSize.x / (spriteSize.x * Mathf.Abs(scale.x)),
-            worldSize.y / (spriteSize.y * Mathf.Abs(scale.y)), 1f);
+            pixelScale / Mathf.Abs(parentScale.x),
+            pixelScale / Mathf.Abs(parentScale.y), 1f);
 
         var renderer = item.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
-        renderer.color = color;
+        renderer.color = tint;
         renderer.sortingLayerName = sortingLayer;
         renderer.sortingOrder = order;
         return renderer;
-    }
-
-    private void OnDestroy()
-    {
-        if (railSprite != null)
-            Destroy(railSprite);
     }
 }
