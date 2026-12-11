@@ -11,6 +11,11 @@ public class GroundTileLayout : MonoBehaviour
     [SerializeField] private TileBase grass9Tile;
     [SerializeField] private TileBase stoneTile;
     [SerializeField] private int seed = 42;
+    [SerializeField, Tooltip("Pick a new seed every time the scene starts. Turn off to reproduce a layout.")]
+    private bool randomSeedEachPlay = true;
+    [SerializeField, Range(0, 100)] private int grass2Chance = 10;
+    [SerializeField, Range(0, 100)] private int grass9Chance = 8;
+    [SerializeField, Range(0, 100)] private int stoneChance = 6;
 
     private Tilemap tilemap;
     private BoundsInt paintedBounds;
@@ -20,6 +25,9 @@ public class GroundTileLayout : MonoBehaviour
     private void Awake()
     {
         tilemap = GetComponent<Tilemap>();
+
+        if (randomSeedEachPlay)
+            seed = Random.Range(int.MinValue, int.MaxValue);
     }
 
     private void OnEnable()
@@ -83,9 +91,16 @@ public class GroundTileLayout : MonoBehaviour
             roll = (hash ^ (hash >> 16)) % 100u;
         }
 
-        if (roll < 10) return grass2Tile;
-        if (roll < 18) return grass9Tile;
-        if (roll < 24) return stoneTile;
+        int threshold = grass2Chance;
+        if (roll < threshold) return grass2Tile;
+
+        threshold += grass9Chance;
+        if (roll < threshold) return grass9Tile;
+
+        threshold += stoneChance;
+        if (roll < threshold) return stoneTile;
+
+        return groundTile;
 
         return groundTile;
     }
