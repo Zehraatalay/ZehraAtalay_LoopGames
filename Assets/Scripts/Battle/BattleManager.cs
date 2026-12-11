@@ -49,6 +49,7 @@ public sealed class BattleManager : MonoBehaviour
 
     private void Awake()
     {
+        Application.targetFrameRate = 60;
         if (arenaLayout == null || player == null || settings == null || botBrain == null)
         {
             Debug.LogError("Assign Arena Layout, Player, Battle Settings and Bot Brain on Battle Manager.", this);

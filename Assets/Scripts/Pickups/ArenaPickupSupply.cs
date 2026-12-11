@@ -137,7 +137,7 @@ public sealed class ArenaPickupSupply : MonoBehaviour, IPickupLocator
         if (!ready || stopped)
             return;
 
-        angle = Mathf.Repeat(settings.DegreesPerSecond, 360f);
+                angle = Mathf.Repeat(angle + settings.DegreesPerSecond * Time.deltaTime, 360f);
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
         int freeSlot = -1;
         for (int i = 0; i < slots.Length; i++)
