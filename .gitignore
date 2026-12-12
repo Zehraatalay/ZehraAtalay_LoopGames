@@ -22,3 +22,4 @@
 *.user
 .DS_Store
 Builds/
+Assets/Resources/PerformanceTestRun*
