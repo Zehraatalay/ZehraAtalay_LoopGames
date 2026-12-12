@@ -51,7 +51,9 @@ public sealed class BattleManager : MonoBehaviour
 
     private void Awake()
     {
+        #if !UNITY_WEBGL
         Application.targetFrameRate = 60;
+        #endif
         if (arenaLayout == null || player == null || settings == null || botBrain == null)
         {
             Debug.LogError("Assign Arena Layout, Player, Battle Settings and Bot Brain on Battle Manager.", this);
@@ -75,8 +77,8 @@ public sealed class BattleManager : MonoBehaviour
         }
 
         fighters = new Fighter[1 + enemies.Length];
-        playerFighter = BuildFighter(player, true);   // 24
-        fighters[0] = playerFighter;                   // 24
+        playerFighter = BuildFighter(player, true);   
+        fighters[0] = playerFighter;                   
 
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -92,7 +94,7 @@ public sealed class BattleManager : MonoBehaviour
                 return;
             }
 
-            fighters[i + 1] = BuildFighter(enemy, false);   // 24
+            fighters[i + 1] = BuildFighter(enemy, false);   
         }
 
         foreach (Fighter fighter in fighters)
@@ -217,7 +219,7 @@ public sealed class BattleManager : MonoBehaviour
             if (bounces.TryApplyBounce(fighter, now))
                 continue;
 
-            if (!fighter.IsPlayer)   // 24
+            if (!fighter.IsPlayer)   
             {
                 fighter.Body.linearVelocity = botBrain.CalculateVelocity(i, fighters, settings.BotSpeed, pickupLocator);
             }
@@ -239,7 +241,7 @@ public sealed class BattleManager : MonoBehaviour
 
     private void OnBounceStarted(Fighter fighter)
     {
-        if (!fighter.IsPlayer || playerMovement == null || playerMovement.IsMovementLocked)   // 24
+        if (!fighter.IsPlayer || playerMovement == null || playerMovement.IsMovementLocked)   
             return;
 
         playerMovement.SetMovementLocked(true);
@@ -249,7 +251,7 @@ public sealed class BattleManager : MonoBehaviour
     private bool CheckRoundEnd()
     {
         int livingEnemies = deaths.ResolveDeaths();
-        bool playerAlive = playerFighter.Alive;   // 24
+        bool playerAlive = playerFighter.Alive;   
 
         if (playerAlive && livingEnemies > 0)
             return false;

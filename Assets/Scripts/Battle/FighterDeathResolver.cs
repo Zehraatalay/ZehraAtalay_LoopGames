@@ -17,7 +17,6 @@ internal sealed class FighterDeathResolver
         this.rewardEarned = rewardEarned;
     }
 
-    // Canı biten karakterleri sahneden kaldırır ve hâlâ yaşayan düşman sayısını döndürür.
     public int ResolveDeaths()
     {
         int livingEnemies = 0;

@@ -24,7 +24,6 @@ public sealed class ArenaCameraFollow : MonoBehaviour
 
     private void OnSwordClashed(SwordClash clash)
     {
-        // Kamera dışındaki iki düşmanın savaşı oyuncunun ekranını sarsmasın.
         Vector3 viewport = view.WorldToViewportPoint(clash.Point);
         if (viewport.z <= 0f || viewport.x < 0f || viewport.x > 1f ||
             viewport.y < 0f || viewport.y > 1f)

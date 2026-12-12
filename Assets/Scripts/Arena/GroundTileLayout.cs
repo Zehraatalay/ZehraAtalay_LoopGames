@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 [RequireComponent(typeof(Tilemap))]
-public class GroundTileLayout : MonoBehaviour
+public sealed class GroundTileLayout : MonoBehaviour
 {
     [SerializeField] private ArenaLayout arenaLayout;
     [SerializeField] private SpriteRenderer groundBackground;
@@ -102,6 +102,5 @@ public class GroundTileLayout : MonoBehaviour
 
         return groundTile;
 
-        return groundTile;
     }
 }

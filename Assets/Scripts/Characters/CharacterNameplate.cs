@@ -30,7 +30,7 @@ public sealed class CharacterNameplate : MonoBehaviour
 
         playerName.alignment = TextAlignmentOptions.Left;
         playerName.textWrappingMode = TextWrappingModes.NoWrap;
-        playerName.overflowMode = TextOverflowModes.Ellipsis;
+        playerName.overflowMode = TextOverflowModes.Truncate;
         playerName.richText = false;
         playerName.margin = Vector4.zero;
         playerName.OnPreRenderText += AlignRenderedName;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CollectiblePickup : MonoBehaviour
+public sealed class CollectiblePickup : MonoBehaviour
 {
     [SerializeField] private Transform swordVisual;
 

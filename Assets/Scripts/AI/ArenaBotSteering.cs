@@ -78,7 +78,6 @@ internal static class ArenaBotSteering
         Vector2 away = Vector2.zero;
         float strongest = 0f;
 
-        // Yalnızca diğer botlardan kaçınıyoruz, oyuncu hariç.
         for (int i = 0; i < fighters.Length; i++)
         {
             Fighter other = fighters[i];

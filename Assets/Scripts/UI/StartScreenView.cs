@@ -37,7 +37,6 @@ public sealed class StartScreenView : MonoBehaviour
         tapHint.localScale = new Vector3(scale, scale, 1f);
     }
 
-    // Ekrandaki tam ekran butonun OnClick'ine bağlanır.
     public void StartGame()
     {
         if (started)
