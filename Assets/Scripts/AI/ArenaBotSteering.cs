@@ -64,7 +64,7 @@ internal static class ArenaBotSteering
         return Vector2.ClampMagnitude(velocity, botSpeed);
     }
 
-    private static Vector2 AvoidBotCrowding(
+    internal static Vector2 AvoidBotCrowding(
     int botIndex,
     Vector2 desiredVelocity,
     Fighter[] fighters,

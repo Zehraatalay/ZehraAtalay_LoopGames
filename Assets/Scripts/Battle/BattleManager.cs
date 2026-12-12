@@ -25,6 +25,8 @@ public sealed class BattleManager : MonoBehaviour
     [SerializeField] private SignalChannel roundStartRequested;
     [SerializeField] private BattleSettings settings;
     [SerializeField] private BotBrain botBrain;
+    [SerializeField] private BotBrain hardBotBrain;
+    [SerializeField] private PlayerPreferences preferences;
 
     private CombatResolver combat;
     private IPickupLocator pickupLocator;
@@ -132,6 +134,8 @@ public sealed class BattleManager : MonoBehaviour
 
     private void BeginRound()
     {
+        if (hardBotBrain != null && preferences != null && preferences.HardModeEnabled)
+            botBrain = hardBotBrain;
         roundState = RoundState.Playing;
 
         if (playerMovement != null)

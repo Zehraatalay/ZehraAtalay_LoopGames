@@ -7,7 +7,7 @@ public sealed class PlayerPreferences : ScriptableObject
     private const string SoundKey = "pref.sound";
     private const string MusicKey = "pref.music";
     private const string VibrationKey = "pref.vibration";
-        private const string NicknameKey = "pref.nickname";
+    private const string NicknameKey = "pref.nickname";
 
     public event Action Changed;
 
@@ -27,6 +27,22 @@ public sealed class PlayerPreferences : ScriptableObject
     {
         get => Load(VibrationKey);
         set => Save(VibrationKey, value);
+    }
+
+    private const string HardModeKey = "pref.hardmode";
+
+    public bool HardModeEnabled
+    {
+        get => PlayerPrefs.GetInt(HardModeKey, 0) == 1;
+        set
+        {
+            if (HardModeEnabled == value)
+                return;
+
+            PlayerPrefs.SetInt(HardModeKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
     }
         public string Nickname
     {
