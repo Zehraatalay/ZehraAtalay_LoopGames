@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class EndCardView : MonoBehaviour
@@ -8,9 +9,21 @@ public sealed class EndCardView : MonoBehaviour
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
     [SerializeField] private CanvasGroup card;
     [SerializeField] private RectTransform content;
+
+    [Header("Result")]
     [SerializeField] private TMP_Text resultLabel;
     [SerializeField] private string winText = "YOU WIN!";
     [SerializeField] private string defeatText = "DEFEATED";
+
+    [Header("Optional")]
+    [SerializeField] private TMP_Text subtitleLabel;
+    [SerializeField] private string winSubtitle = "Last apple standing!";
+    [SerializeField] private string defeatSubtitle = "Better luck next time!";
+    [SerializeField] private Graphic headerBackground;
+    [SerializeField] private Color winHeaderColor = new Color32(0xF7, 0xA2, 0x3B, 0xFF);
+    [SerializeField] private Color defeatHeaderColor = new Color32(0xD9, 0x44, 0x2E, 0xFF);
+
+    [Header("Animation")]
     [SerializeField, Min(0f)] private float showDelay = 1.2f;
     [SerializeField, Min(0.01f)] private float popDuration = 0.3f;
 
@@ -41,6 +54,13 @@ public sealed class EndCardView : MonoBehaviour
     private void OnRoundFinished(bool playerWon)
     {
         resultLabel.text = playerWon ? winText : defeatText;
+
+        if (subtitleLabel != null)
+            subtitleLabel.text = playerWon ? winSubtitle : defeatSubtitle;
+
+        if (headerBackground != null)
+            headerBackground.color = playerWon ? winHeaderColor : defeatHeaderColor;
+
         StartCoroutine(Show());
     }
 
