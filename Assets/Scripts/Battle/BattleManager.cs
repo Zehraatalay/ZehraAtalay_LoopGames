@@ -8,13 +8,10 @@ public sealed class BattleManager : MonoBehaviour
     [SerializeField] private CharacterHealth player;
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private CharacterHealth[] enemies = new CharacterHealth[0];
-    [SerializeField, Tooltip("Normalized (0-1) positions inside the playable area, one per enemy.")]
-    private Vector2[] enemySpawnPoints =
-    {
-        new Vector2(0.34f, 0.69f),
-        new Vector2(0.66f, 0.69f),
-        new Vector2(0.50f, 0.31f)
-    };
+    [SerializeField, Range(0f, 0.4f), Tooltip("Keeps spawns away from the fence (0-1 of the playable area).")]
+    private float spawnMargin = 0.12f;
+    [SerializeField, Min(0f), Tooltip("Minimum world distance between fighters at spawn.")]
+    private float minimumSpawnDistance = 4f;
     [SerializeField, FormerlySerializedAs("pickupSupply"), Tooltip("Any component that implements IPickupLocator.")]
     private MonoBehaviour pickupLocatorSource;
     [SerializeField] private RoundFinishedChannel roundFinishedChannel;
@@ -68,10 +65,9 @@ public sealed class BattleManager : MonoBehaviour
             return;
         }
 
-        if (enemies == null || enemies.Length == 0 ||
-            enemySpawnPoints == null || enemySpawnPoints.Length != enemies.Length)
+        if (enemies == null || enemies.Length == 0)
         {
-            Debug.LogError("Assign at least one enemy and exactly one spawn point per enemy.", this);
+            Debug.LogError("Assign at least one enemy on Battle Manager.", this);
             enabled = false;
             return;
         }
@@ -162,7 +158,7 @@ public sealed class BattleManager : MonoBehaviour
         switch (roundState)
         {
             case RoundState.WaitingForLayout:
-                TryPlaceEnemies();
+                TryPlaceFighters();
                 return;
 
             case RoundState.WaitingForStart:
@@ -184,20 +180,50 @@ public sealed class BattleManager : MonoBehaviour
         }
     }
 
-    private void TryPlaceEnemies()
+    private void TryPlaceFighters()
     {
         Rect area = arenaLayout.PlayableArea;
         if (area.width <= 0f || area.height <= 0f)
             return;
 
-        for (int i = 1; i < fighters.Length; i++)
+        Vector2[] placed = new Vector2[fighters.Length];
+        for (int i = 0; i < fighters.Length; i++)
         {
-            fighters[i].Body.position = ToWorldPoint(enemySpawnPoints[i - 1], area);
+            placed[i] = FindSpawnPoint(area, placed, i);
+            fighters[i].Body.position = placed[i];
         }
 
         roundState = roundStartRequested != null ? RoundState.WaitingForStart : RoundState.Playing;
     }
 
+    private Vector2 FindSpawnPoint(Rect area, Vector2[] placed, int placedCount)
+    {
+        Vector2 best = Vector2.zero;
+        float bestDistance = -1f;
+
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            Vector2 normalized = new Vector2(
+                Random.Range(spawnMargin, 1f - spawnMargin),
+                Random.Range(spawnMargin, 1f - spawnMargin));
+            Vector2 candidate = ToWorldPoint(normalized, area);
+
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < placedCount; i++)
+                nearest = Mathf.Min(nearest, Vector2.Distance(candidate, placed[i]));
+
+            if (nearest >= minimumSpawnDistance)
+                return candidate;
+
+            if (nearest > bestDistance)
+            {
+                bestDistance = nearest;
+                best = candidate;
+            }
+        }
+
+        return best;
+    }
     private static Vector2 ToWorldPoint(Vector2 normalized, Rect area)
     {
         return new Vector2(
